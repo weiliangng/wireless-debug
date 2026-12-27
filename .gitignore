@@ -1,0 +1,24 @@
+# Build outputs / local tool state
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+dist/
+sdkconfig
+sdkconfig.old
+sdkconfig.esp32*
+dependencies.lock
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Raw evidence logs stay on disk, not in git
+evidence/*.log
+
+# Local / editor
+.idea/
+.vscode/
+*.swp

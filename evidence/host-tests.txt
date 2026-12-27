@@ -1,0 +1,13 @@
+test_bounds_and_backpressure (test_pipeline.Tests.test_bounds_and_backpressure) ... ok
+test_dashboard (test_pipeline.Tests.test_dashboard) ... ok
+test_filter (test_pipeline.Tests.test_filter) ... ok
+test_fragment_and_crlf (test_pipeline.Tests.test_fragment_and_crlf) ... ok
+test_invalid_metadata (test_pipeline.Tests.test_invalid_metadata) ... ok
+test_oversize_recovers (test_pipeline.Tests.test_oversize_recovers) ... ok
+test_real_tcp_reconnect (test_pipeline.Tests.test_real_tcp_reconnect) ... ok
+test_source_reset_discards_partial (test_pipeline.Tests.test_source_reset_discards_partial) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.587s
+
+OK
