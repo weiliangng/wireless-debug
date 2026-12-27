@@ -153,6 +153,10 @@ building, programming or resetting. Use it only when the local ELF matches the
 board. Ctrl+Shift+B builds only. Only one GDB client can own the probe at once.
 Stopping a debug session may resume the target: do not assume it stays halted.
 
+The connection task uses `${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe`
+explicitly. A bare `powershell.exe` can be resolved relative to the project by
+VS Code when its task environment cannot locate Windows utilities on PATH.
+
 Both reset/restart overrides use `starti`, because this port's generic
 `monitor reset` cannot drive NRST. The default OpenOCD `monitor reset halt` and
 `monitor halt` startup commands are replaced. SWO, automatic RTT decoding and

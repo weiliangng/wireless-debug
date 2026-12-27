@@ -23,7 +23,7 @@ if ($adapter.Status -eq 'Disabled') {
 
 if (-not (Get-ProbeRoute)) {
     Write-Host "Connecting $InterfaceAlias to $ProfileName..."
-    & netsh.exe wlan connect "name=$ProfileName" "interface=$InterfaceAlias"
+    & "$env:SystemRoot/System32/netsh.exe" wlan connect "name=$ProfileName" "interface=$InterfaceAlias"
     if ($LASTEXITCODE -ne 0) {
         throw "Cannot connect '$InterfaceAlias' to the saved '$ProfileName' Wi-Fi profile."
     }

@@ -26,7 +26,7 @@
     {
       "label": "Wireless: connect ESP32",
       "type": "process",
-      "command": "powershell.exe",
+      "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
       "args": [
         "-NoProfile", "-File",
         "${workspaceFolder}/tools/connect-wireless-probe.ps1"

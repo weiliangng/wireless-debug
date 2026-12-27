@@ -660,7 +660,7 @@ diff --git a/docs/VSCODE_WIRELESS_DEBUG.md b/docs/VSCODE_WIRELESS_DEBUG.md
 new file mode 100644
 --- /dev/null
 +++ b/docs/VSCODE_WIRELESS_DEBUG.md
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,60 @@
 +# VS Code wireless flash and debug
 +
 +Open the **robot_firmware folder itself** in VS Code. Cortex-Debug, CMake Tools
@@ -717,6 +717,10 @@ new file mode 100644
 +
 +Ctrl+Shift+B builds Debug without flashing. Use Tasks: Run Task ->
 +**Wireless: connect ESP32** to diagnose the network independently.
++
++The task launches Windows PowerShell through its absolute `${env:SystemRoot}`
++path; the connection helper also uses an absolute path for netsh. This avoids
++depending on Windows utility directories being present in VS Code's task PATH.
 diff --git a/.vscode/launch.json b/.vscode/launch.json
 new file mode 100644
 --- /dev/null
@@ -810,7 +814,7 @@ new file mode 100644
 +    {
 +      "label": "Wireless: connect ESP32",
 +      "type": "process",
-+      "command": "powershell.exe",
++      "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
 +      "args": [
 +        "-NoProfile", "-File",
 +        "${workspaceFolder}/tools/connect-wireless-probe.ps1"
@@ -879,7 +883,7 @@ new file mode 100644
 +
 +if (-not (Get-ProbeRoute)) {
 +    Write-Host "Connecting $InterfaceAlias to $ProfileName..."
-+    & netsh.exe wlan connect "name=$ProfileName" "interface=$InterfaceAlias"
++    & "$env:SystemRoot/System32/netsh.exe" wlan connect "name=$ProfileName" "interface=$InterfaceAlias"
 +    if ($LASTEXITCODE -ne 0) {
 +        throw "Cannot connect '$InterfaceAlias' to the saved '$ProfileName' Wi-Fi profile."
 +    }
