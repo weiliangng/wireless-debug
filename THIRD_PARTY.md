@@ -20,6 +20,14 @@ Both source trees are ordinary Git-tracked files. Building never downloads them.
   through AST selection without importing GUI modules.
 - Build tools are external prerequisites. Their tested versions are recorded in
   build-tools.lock.json. No compiler, SDK or Python runtime binary is vendored.
+  The binary also incorporates [ESP-IDF v5.5.3](https://github.com/espressif/esp-idf/tree/v5.5.3)
+  and its components; the release bundle includes its top-level license.
+
+The release's generated compilation overlays also modify Wi-Fi AP identity and
+select CCMP explicitly. `scripts/prepare-blackmagic.py` produces these files from
+the hash-checked source tree; it does not rewrite the vendored files. The release
+bundle retains GPLv3 and SEGGER notices, and its matching source is the public
+Git tag linked from the release.
 
 The local-memory bench compiles SEGGER's actual C implementation and the SCV2
 sink with the ESP32 compiler. This checks their protocol interaction on a

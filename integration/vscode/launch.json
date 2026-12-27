@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Wireless: flash + debug robot (Debug)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "external",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
+      "gdbTarget": "192.168.4.1:2345",
+      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
+      "device": "STM32F407IG",
+      "preLaunchTask": "Wireless: build and connect",
+      "preLaunchCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
+      "overrideLaunchCommands": [
+        "monitor rtt disable",
+        "monitor frequency 4000000",
+        "monitor swd_scan",
+        "attach 1",
+        "load",
+        "compare-sections",
+        "starti"
+      ],
+      "overrideResetCommands": ["starti"],
+      "overrideRestartCommands": ["starti"],
+      "runToEntryPoint": "main",
+      "swoConfig": {"enabled": false},
+      "rttConfig": {"enabled": false}
+    },
+    {
+      "name": "Wireless: attach robot (matching Debug ELF)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "servertype": "external",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
+      "gdbTarget": "192.168.4.1:2345",
+      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
+      "device": "STM32F407IG",
+      "preLaunchTask": "Wireless: connect ESP32",
+      "preAttachCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
+      "overrideAttachCommands": [
+        "monitor rtt disable",
+        "monitor frequency 4000000",
+        "monitor swd_scan",
+        "attach 1"
+      ],
+      "overrideResetCommands": ["starti"],
+      "overrideRestartCommands": ["starti"],
+      "swoConfig": {"enabled": false},
+      "rttConfig": {"enabled": false}
+    }
+  ]
+}

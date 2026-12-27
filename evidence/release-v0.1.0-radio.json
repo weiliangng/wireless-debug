@@ -1,0 +1,80 @@
+{
+  "interface": "Wi-Fi 5",
+  "interface_index": 21,
+  "source_ip": "192.168.4.2",
+  "path": "SEGGER RTT -> BMD poll_rtt over local memory -> RTT TCP -> W1 -> production parser",
+  "external_swd_tested": false,
+  "validated_frames": 20,
+  "retained_frames": 20,
+  "gdb": {
+    "supported": [
+      "PacketSize=400;qXfer:memory-map:read+;qXfer:features:read+;vContSupported+",
+      ""
+    ],
+    "version": [
+      "OK",
+      "Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-0.1.0), Hardware Version 0\nCopyright (C) 2010-2025 Black Magic Debug Project\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\n"
+    ],
+    "rtt status": [
+      "OK",
+      "Not attached to any target\n"
+    ],
+    "rtt enable": [
+      "OK",
+      ""
+    ],
+    "rtt disable": [
+      "OK",
+      ""
+    ],
+    "rtt_selftest": [
+      "OK",
+      "LOCAL_MEMORY_SELFTEST SEGGER/BMD found=1 written=20 drained=1 transport_drops=0 SWD=UNTESTED\n"
+    ],
+    "after": [
+      "OK",
+      "Not attached to any target\n"
+    ],
+    "without_viewer": [
+      "OK",
+      "LOCAL_MEMORY_SELFTEST SEGGER/BMD found=1 written=20 drained=1 transport_drops=0 SWD=UNTESTED\n"
+    ],
+    "buffered": [
+      "OK",
+      "RTT_TRANSPORT capacity=65536 used=4800 high=4800 rejected=0 queued=9600 sent=4800 connections=1 stalls=0 connected=0 free_heap=120372 min_heap=115288 cpu_mhz=240 tick_hz=1000\n"
+    ],
+    "drained": [
+      "OK",
+      "RTT_TRANSPORT capacity=65536 used=0 high=4800 rejected=0 queued=9600 sent=9600 connections=2 stalls=0 connected=0 free_heap=120372 min_heap=110732 cpu_mhz=240 tick_hz=1000\n"
+    ],
+    "gdb_after_disconnect": [
+      "OK",
+      "Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-0.1.0), Hardware Version 0\nCopyright (C) 2010-2025 Black Magic Debug Project\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\n"
+    ]
+  },
+  "adapter": {
+    "received_rtt_bytes": 4800,
+    "complete_lines": 20,
+    "accepted_records": 20,
+    "filtered_lines": 0,
+    "oversize_drops": 0,
+    "queue_drops": 0,
+    "age_drops": 0,
+    "pending_abandoned": 0,
+    "queue_depth": 0,
+    "queue_peak": 2,
+    "records_wrapped": 20,
+    "batches_prepared": 18,
+    "batches_sent": 18,
+    "client_attaches": 1,
+    "client_disconnects": 0,
+    "client_timeouts": 0,
+    "rejected_clients": 0,
+    "source_connects": 1,
+    "source_disconnects": 0,
+    "source_connect_failures": 0,
+    "source_local_ip": "192.168.4.2",
+    "client_peer": "127.0.0.1:60450",
+    "bridge_drops": 0
+  }
+}

@@ -1,0 +1,41 @@
+Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-0.1.0), Hardware Version 0
+Copyright (C) 2010-2025 Black Magic Debug Project
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+RTT_TRANSPORT capacity=65536 used=0 high=0 rejected=0 queued=0 sent=0 connections=1 stalls=0 connected=1 free_heap=119760 min_heap=115016 cpu_mhz=240 tick_hz=1000
+Debug iface frequency set to 120000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x0800f45e in wCRC_table ()
+Loading section .isr_vector, size 0x188 lma 0x8000000
+Loading section .text, size 0xed6c lma 0x8000190
+Loading section .rodata, size 0x9ac lma 0x800ef00
+Loading section .ARM, size 0x8 lma 0x800f8ac
+Loading section .init_array, size 0x4 lma 0x800f8b4
+Loading section .fini_array, size 0x4 lma 0x800f8b8
+Loading section .data, size 0x1f0 lma 0x800f8bc
+Start address 0x08008e20, load size 64160
+Transfer rate: 12 KB/sec, 903 bytes/write.
+
+Program stopped.
+Reset_Handler () at <ROBOT_FIRMWARE>/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x8007994: file <ROBOT_FIRMWARE>/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at <ROBOT_FIRMWARE>/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x800a1ec: file <ROBOT_FIRMWARE>/Core/Bench/wireless_rtt_lean.c, line 25.
+
+Breakpoint 2, wd_rtt_complete () at <ROBOT_FIRMWARE>/Core/Bench/wireless_rtt_lean.c:25
+25	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+RTT enabled, control block found, ident: off
+Using non halting I/O, channels: 1
+Using range [2000e340:2000e3c0)
+Polling at 1ms to 1ms intervals, 100 errors allowed
+RTT_TRANSPORT capacity=65536 used=0 high=65536 rejected=0 queued=1039936 sent=1039936 connections=1 stalls=1541 connected=1 free_heap=119216 min_heap=87096 cpu_mhz=240 tick_hz=1000
+PRODUCER_CYCLES=13166820 STACK_FREE_WORDS=216
+[Inferior 1 (Remote target) detached]

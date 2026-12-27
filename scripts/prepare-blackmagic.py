@@ -16,8 +16,32 @@ def replace_once(text, old, new):
 def generate(output):
     output.mkdir(parents=True, exist_ok=True)
     sources = {}
-    for name in ('platform.c', 'swdptap.c', 'rtt.c', 'main.c', 'target/adiv5.c', 'target/adiv5_swd.c'):
+    for name in ('platform.c', 'swdptap.c', 'rtt.c', 'main.c', 'wifi.c', 'target/adiv5.c', 'target/adiv5_swd.c'):
         sources[name] = (VENDOR / name).read_text()
+    # Match ESP-Serial-Bridge: stable per-board name from the AP MAC, fixed PSK.
+    sources['wifi.c'] = replace_once(sources['wifi.c'],
+        'static esp_netif_t *wifi_netif;',
+        'static esp_netif_t *wifi_netif;\n#if CONFIG_BMP_WIFI_MODE_AP\n'
+        '_Static_assert(sizeof(CONFIG_BMP_AP_SSID) <= 26, "AP prefix too long");\n'
+        'static char wd_ap_ssid[33];\n#endif')
+    sources['wifi.c'] = replace_once(sources['wifi.c'],
+        '\t\t\t\t.ssid = CONFIG_BMP_AP_SSID,\n\t\t\t\t.ssid_len = strlen(CONFIG_BMP_AP_SSID),',
+        '\t\t\t\t.ssid_len = 0,\n\t\t\t\t.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP,')
+    sources['wifi.c'] = replace_once(sources['wifi.c'],
+        '\tif (strlen(CONFIG_BMP_AP_PASSWORD) == 0) {',
+        '\tuint8_t wd_ap_mac[6];\n'
+        '\tESP_ERROR_CHECK(esp_read_mac(wd_ap_mac, ESP_MAC_WIFI_SOFTAP));\n'
+        '\tsnprintf(wd_ap_ssid, sizeof(wd_ap_ssid), "%s-%02X%02X%02X", CONFIG_BMP_AP_SSID,\n'
+        '\t\twd_ap_mac[3], wd_ap_mac[4], wd_ap_mac[5]);\n'
+        '\tmemcpy(config.ap.ssid, wd_ap_ssid, strlen(wd_ap_ssid));\n'
+        '\tconfig.ap.ssid_len = strlen(wd_ap_ssid);\n'
+        '\tif (strlen(CONFIG_BMP_AP_PASSWORD) == 0) {')
+    sources['wifi.c'] = replace_once(sources['wifi.c'],
+        'CONFIG_BMP_AP_SSID, CONFIG_BMP_AP_CHANNEL);',
+        'wd_ap_ssid, CONFIG_BMP_AP_CHANNEL);')
+    sources['wifi.c'] = replace_once(sources['wifi.c'],
+        'IP 192.168.4.1\\n", CONFIG_BMP_AP_SSID,',
+        'IP 192.168.4.1\\n", wd_ap_ssid,')
     sources['platform.c'] = replace_once(sources['platform.c'],
         'static uint32_t clock_half_cycles;', 'uint32_t clock_half_cycles;')
     sources['platform.c'] = replace_once(sources['platform.c'],

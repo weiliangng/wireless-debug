@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "env": {
+      "PATH": "${config:cortex-debug.armToolchainPath};C:/ST/STM32CubeCLT_1.22.0/Ninja/bin;${env:PATH}"
+    }
+  },
+  "tasks": [
+    {
+      "label": "CMake: configure Debug",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": ["--preset", "Debug"],
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: build Debug",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": ["--build", "--preset", "Debug", "--parallel", "4"],
+      "dependsOn": "CMake: configure Debug",
+      "problemMatcher": "$gcc",
+      "group": {"kind": "build", "isDefault": true}
+    },
+    {
+      "label": "Wireless: connect ESP32",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-File",
+        "${workspaceFolder}/tools/connect-wireless-probe.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Wireless: build and connect",
+      "dependsOn": ["CMake: build Debug", "Wireless: connect ESP32"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,3 +1,7 @@
 * text=auto eol=lf
 # Keep upstream bytes identical to the pinned source manifest.
 vendor/** -text
+# Unified diffs retain a space prefix on empty context lines.
+*.patch whitespace=-blank-at-eol
+# Terminal transcripts retain the tool's trailing spaces.
+docs/logs/*.txt whitespace=-blank-at-eol

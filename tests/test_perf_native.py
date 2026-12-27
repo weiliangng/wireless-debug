@@ -16,8 +16,10 @@ class PerformanceCode(unittest.TestCase):
         spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as directory:
             files = module.generate(Path(directory))
-            self.assertEqual(set(files), {'platform.c', 'swdptap.c', 'rtt.c', 'main.c',
+            self.assertEqual(set(files), {'platform.c', 'swdptap.c', 'rtt.c', 'main.c', 'wifi.c',
                                          'target/adiv5.c', 'target/adiv5_swd.c'})
+            self.assertIn('esp_read_mac(wd_ap_mac, ESP_MAC_WIFI_SOFTAP)', files['wifi.c'])
+            self.assertIn('.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP', files['wifi.c'])
             self.assertEqual(files, module.generate(Path(directory)))
             with self.assertRaises(ValueError):
                 module.replace_once('changed source', 'missing anchor', 'replacement')

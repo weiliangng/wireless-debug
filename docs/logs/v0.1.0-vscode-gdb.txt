@@ -1,0 +1,143 @@
+Workstation directory prefixes are normalized; command output is otherwise retained.
+
+=== FLASH / VERIFY / BREAKPOINT / STEP / WATCH / RESET ===
+Cortex-Debug: VSCode debugger extension version 1.12.1 git(652d042). Usage info: https://github.com/Marus/cortex-debug#usage(GDB/MI) 1-gdb-version
+(GDB/MI) 2-gdb-set mi-async on
+(GDB/MI) 3-interpreter-exec console "set print demangle on"
+(GDB/MI) 4-interpreter-exec console "set print asm-demangle on"
+(GDB/MI) 5-enable-pretty-printing
+(GDB/MI) 6-interpreter-exec console "source <USERPROFILE>/.vscode/extensions/marus25.cortex-debug-1.12.1/support/gdbsupport.init"
+(GDB/MI) 7-interpreter-exec console "source <USERPROFILE>/.vscode/extensions/marus25.cortex-debug-1.12.1/support/gdb-swo.init"
+(GDB/MI) 8-interpreter-exec console "set output-radix 0xa"
+Output radix now set to decimal 10, hex a, octal 12.
+(GDB/MI) 9-interpreter-exec console "set input-radix 0xa"
+Input radix now set to decimal 10, hex a, octal 12.
+(GDB/MI) 10-file-exec-and-symbols "<ROBOT_FIRMWARE>/build/Debug/standard_bot_v5C.elf"
+(GDB/MI) 11-target-select extended-remote 192.168.4.1:2345
+(GDB/MI) 12-interpreter-exec console "set remotetimeout 60"
+(GDB/MI) 13-interpreter-exec console "set mem inaccessible-by-default off"
+(GDB/MI) 14-interpreter-exec console "monitor rtt disable"
+(GDB/MI) 15-interpreter-exec console "monitor frequency 4000000"
+Debug iface frequency set to 4000000Hz
+(GDB/MI) 16-interpreter-exec console "monitor swd_scan"
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+(GDB/MI) 17-interpreter-exec console "attach 1"
+Attaching to program: <ROBOT_FIRMWARE>\build\Debug\standard_bot_v5C.elf, Remote target
+0x0800f416 in prvCheckTasksWaitingTermination () at <ROBOT_FIRMWARE>/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3640
+3640	{
+Program stopped, probably due to a reset and/or halt issued by debugger
+(GDB/MI) 18-interpreter-exec console "load"
+Loading section .isr_vector, size 0x188 lma 0x8000000
+Loading section .text, size 0x260dc lma 0x8000190
+Loading section .rodata, size 0x166c lma 0x8026270
+Loading section .ARM, size 0x8 lma 0x80278dc
+Loading section .init_array, size 0x4 lma 0x80278e4
+Loading section .fini_array, size 0x4 lma 0x80278e8
+Loading section .data, size 0x2fc lma 0x80278ec
+Start address 0x08013790, load size 162780
+Transfer rate: 12 KB/sec, 930 bytes/write.
+(GDB/MI) 19-interpreter-exec console "compare-sections"
+Section .isr_vector, range 0x8000000 -- 0x8000188: matched.
+Section .text, range 0x8000190 -- 0x802626c: matched.
+Section .rodata, range 0x8026270 -- 0x80278dc: matched.
+Section .ARM, range 0x80278dc -- 0x80278e4: matched.
+Section .init_array, range 0x80278e4 -- 0x80278e8: matched.
+Section .fini_array, range 0x80278e8 -- 0x80278ec: matched.
+Section .data, range 0x80278ec -- 0x8027be8: matched.
+(GDB/MI) 20-interpreter-exec console "starti"
+The program being debugged has been started already.
+Start it from the beginning? 
+(y or n) [answered Y; input not from terminal]
+Starting program: <ROBOT_FIRMWARE>\build\Debug\standard_bot_v5C.elf 
+
+Program
+ stopped.
+Reset_Handler () at <ROBOT_FIRMWARE>/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+(GDB/MI) 21-stack-list-frames --thread 1 0 999
+(GDB/MI) 22-break-insert -t --function main
+Note: automatically using hardware breakpoints for read-only addresses.
+(GDB/MI) 23-stack-list-frames --thread 1 0 999
+(GDB/MI) 24-exec-continue --all
+
+Temporary breakpoint 1, main () at <ROBOT_FIRMWARE>/Core/Src/main.c:88
+88	  HAL_Init();
+(GDB/MI) 25-stack-list-frames --thread 1 0 999
+(GDB/MI) 26-data-read-memory-bytes "0xe000ed00" 4
+(DAP result) {"seq": 227, "type": "response", "request_seq": 9, "command": "readMemory", "success": true, "body": {"address": "0xe000ed00", "data": "QcIPQQ=="}}
+(GDB/MI) 27-break-insert "<ROBOT_FIRMWARE>\\Core\\Src\\main.c:95"
+(DAP result) {"seq": 230, "type": "response", "request_seq": 10, "command": "setBreakpoints", "success": true, "body": {"breakpoints": [{"line": 95, "id": 2, "instructionReference": "0x0801180c", "verified": true}]}}
+(GDB/MI) 28-exec-continue --thread 1
+
+Breakpoint 2, main () at <ROBOT_FIRMWARE>/Core/Src/main.c:95
+95	  SystemClock_Config();
+(GDB/MI) 29-stack-list-frames --thread 1 0 999
+(GDB/MI) 30-exec-next --thread 1
+(DAP result) {"seq": 259, "type": "response", "request_seq": 14, "command": "next", "success": true}
+(GDB/MI) 31-stack-list-frames --thread 1 0 999
+(GDB/MI) 32-var-create --thread 1 --frame 0 watch_674ac0f0d303bf80c08f746af0f6530128818a7fb19bea0336954986f90fe35d @ "SystemCoreClock"
+(DAP result) {"seq": 272, "type": "response", "request_seq": 19, "command": "evaluate", "success": true, "body": {"result": "168000000", "type": "uint32_t", "presentationHint": {}, "variablesReference": 0}}
+(GDB/MI) 33-break-delete 2
+(DAP result) {"seq": 275, "type": "response", "request_seq": 20, "command": "setBreakpoints", "success": true, "body": {"breakpoints": []}}
+(GDB/MI) 34-interpreter-exec console "starti"
+The program being debugged has been started already.
+Start it from the beginning? 
+(y or n) [answered Y; input not from terminal]
+Starting program: <ROBOT_FIRMWARE>\build\Debug\standard_bot_v5C.elf 
+(GDB/MI) 35-break-insert -t --function main
+
+Program
+ stopped.
+Reset_Handler () at <ROBOT_FIRMWARE>/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+(GDB/MI) 36-stack-list-frames --thread 1 0 999
+(GDB/MI) 37-exec-continue --all
+
+Temporary breakpoint 3, main () at <ROBOT_FIRMWARE>/Core/Src/main.c:88
+88	  HAL_Init();
+(GDB/MI) 38-stack-list-frames --thread 1 0 999
+(GDB/MI) 39-break-delete
+(GDB/MI) 40-target-detach
+[Inferior 1 (Remote target) detached]
+(GDB/MI) 41-target-disconnect
+GDB session ended. exit-code: 0
+(DAP result) {"seq": 349, "type": "response", "request_seq": 26, "command": "disconnect", "success": true}
+=== ATTACH WITHOUT FLASH / RESET ===
+Cortex-Debug: VSCode debugger extension version 1.12.1 git(652d042). Usage info: https://github.com/Marus/cortex-debug#usage(GDB/MI) 1-gdb-version
+(GDB/MI) 2-gdb-set mi-async on
+(GDB/MI) 3-interpreter-exec console "set print demangle on"
+(GDB/MI) 4-interpreter-exec console "set print asm-demangle on"
+(GDB/MI) 5-enable-pretty-printing
+(GDB/MI) 6-interpreter-exec console "source <USERPROFILE>/.vscode/extensions/marus25.cortex-debug-1.12.1/support/gdbsupport.init"
+(GDB/MI) 7-interpreter-exec console "source <USERPROFILE>/.vscode/extensions/marus25.cortex-debug-1.12.1/support/gdb-swo.init"
+(GDB/MI) 8-interpreter-exec console "set output-radix 0xa"
+Output radix now set to decimal 10, hex a, octal 12.
+(GDB/MI) 9-interpreter-exec console "set input-radix 0xa"
+Input radix now set to decimal 10, hex a, octal 12.
+(GDB/MI) 10-file-exec-and-symbols "<ROBOT_FIRMWARE>/build/Debug/standard_bot_v5C.elf"
+(GDB/MI) 11-target-select extended-remote 192.168.4.1:2345
+(GDB/MI) 12-interpreter-exec console "set remotetimeout 60"
+(GDB/MI) 13-interpreter-exec console "set mem inaccessible-by-default off"
+(GDB/MI) 14-interpreter-exec console "monitor rtt disable"
+(GDB/MI) 15-interpreter-exec console "monitor frequency 4000000"
+Debug iface frequency set to 4000000Hz
+(GDB/MI) 16-interpreter-exec console "monitor swd_scan"
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+(GDB/MI) 17-interpreter-exec console "attach 1"
+Attaching to program: <ROBOT_FIRMWARE>\build\Debug\standard_bot_v5C.elf, Remote target
+prvIdleTask (pvParameters=0x0) at <ROBOT_FIRMWARE>/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3432
+3432				if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) 1 )
+Program stopped, probably due to a reset and/or halt issued by debugger
+(GDB/MI) 18-stack-list-frames --thread 1 0 999
+(GDB/MI) 19-break-delete
+(GDB/MI) 20-target-detach
+[Inferior 1 (Remote target) detached]
+(GDB/MI) 21-target-disconnect
+GDB session ended. exit-code: 0
+(DAP result) {"seq": 117, "type": "response", "request_seq": 5, "command": "disconnect", "success": true}

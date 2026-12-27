@@ -1,0 +1,15 @@
+{
+  "ssid": "WirelessDebug-95D759",
+  "interface": "Wi-Fi 5",
+  "source_ip": "192.168.4.2",
+  "target_profile_automatic": true,
+  "other_profile_count": 7,
+  "other_profiles_manual": true,
+  "internal_home_profile_automatic": true,
+  "probe_off_seconds": 12,
+  "disconnected_without_home_fallback": true,
+  "automatic_reconnect_s": 13.204,
+  "internet_interface": "Wi-Fi",
+  "internet_source_ip": "192.168.1.3",
+  "passed": true
+}

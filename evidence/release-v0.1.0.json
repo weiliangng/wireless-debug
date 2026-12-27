@@ -1,0 +1,76 @@
+{
+  "version": "0.1.0",
+  "hardware": "ESP32-D0WD-V3 rev 3.1, 4 MB; STM32F407 DevC standalone bench",
+  "probe_rom_mac": "38:18:2b:95:d7:58",
+  "ssid": "WirelessDebug-95D759",
+  "password": "33013401",
+  "full_image_sha256": "cc48dc86cdb4e302a266f786feefc5782541c59160ac9a5bdc691ba791d4fc33",
+  "app_image_sha256": "4746a1733556837bc2cfba6a609fec58d377a5554bf45c004206668d607d46b9",
+  "target_elf_sha256": "8954fec2451d3f6377781666ee6a93784ed0d33167547fdbeb3d2974232a7f8d",
+  "target_final_image": "normal robot Debug (not RTT benchmark)",
+  "host_tests": 18,
+  "offline_build_passed": true,
+  "usb_serial_used_for": "ESP32 provisioning and boot validation only",
+  "target_flash_debug_rtt_transport": "TCP over USB Wi-Fi adapter Wi-Fi 5, source 192.168.4.2",
+  "vscode_extension": "marus25.cortex-debug 1.12.1",
+  "vscode_adapter_test": {
+    "launch": true,
+    "flash": true,
+    "loadable_sections_matched": 7,
+    "source_breakpoint": true,
+    "step_over": true,
+    "watch_SystemCoreClock": 168000000,
+    "read_cpuid": "0x410fc241",
+    "software_reset_to_main": true,
+    "attach_without_flash_or_reset": true,
+    "disconnect": true,
+    "failed_dap_responses": 0
+  },
+  "wifi": {
+    "ssid": "WirelessDebug-95D759",
+    "interface": "Wi-Fi 5",
+    "source_ip": "192.168.4.2",
+    "target_profile_automatic": true,
+    "other_profile_count": 7,
+    "other_profiles_manual": true,
+    "internal_home_profile_automatic": true,
+    "probe_off_seconds": 12,
+    "disconnected_without_home_fallback": true,
+    "automatic_reconnect_s": 13.204,
+    "internet_interface": "Wi-Fi",
+    "internet_source_ip": "192.168.1.3",
+    "passed": true
+  },
+  "radio": {
+    "validated": 20,
+    "retained_without_viewer": 20
+  },
+  "external_rtt": {
+    "paced": {
+      "offered_Bps": 32000,
+      "offered": 2500,
+      "accepted": 2500,
+      "received": 2500,
+      "crc_errors": 0
+    },
+    "higher_rate": {
+      "offered_Bps": 112000,
+      "offered": 17500,
+      "accepted": 16249,
+      "received": 16249,
+      "target_rejected": 1251,
+      "crc_errors": 0
+    }
+  },
+  "measured_SWCLK": null,
+  "limitations": [
+    "No NRST output, SWO wiring or FreeRTOS task enumeration",
+    "RTT polling shares the GDB/SWD owner task; TCP sender is independent",
+    "Nonblocking target offers can be skipped when buffers fill"
+  ],
+  "logs": [
+    "docs/logs/v0.1.0-esp32-flash.txt",
+    "docs/logs/v0.1.0-vscode-gdb.txt",
+    "docs/logs/v0.1.0-vscode-dap.jsonl"
+  ]
+}

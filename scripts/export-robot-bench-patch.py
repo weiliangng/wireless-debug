@@ -1,4 +1,4 @@
-"""Export just the standalone robot bench changes for offline reproduction."""
+"""Export the standalone robot bench and VS Code setup for offline reproduction."""
 import difflib
 import hashlib
 import json
@@ -11,7 +11,9 @@ TRACKED=('.gitignore','CMakeLists.txt','CMakePresets.json',
          'Core/Tasks/Src/master_task.c','Core/Src/freertos.c')
 ADDED=('Core/Bench/SEGGER_RTT_Conf.h','Core/Bench/STM32F407IGHX_RTT.ld',
        'Core/Bench/wireless_rtt_stress.c','Core/Bench/wireless_rtt_lean.c',
-       'docs/WIRELESS_RTT_BENCH.md')
+       'docs/WIRELESS_RTT_BENCH.md', 'docs/VSCODE_WIRELESS_DEBUG.md',
+       '.vscode/launch.json', '.vscode/tasks.json', '.vscode/settings.json',
+       '.vscode/extensions.json', 'tools/connect-wireless-probe.ps1')
 
 
 def main():
@@ -32,7 +34,7 @@ def main():
     (ROOT/'integration/robot-firmware-bench.json').write_text(json.dumps(manifest,indent=2)+'\n')
     # A dry run against the unchanged index checks the clean-base application.
     subprocess.run(['git','apply','--cached','--check',str(output)],cwd=ROBOT,check=True)
-    print('Exported and dry-run checked standalone robot benchmark patch')
+    print('Exported and dry-run checked robot benchmark and VS Code patch')
 
 
 if __name__=='__main__':main()
