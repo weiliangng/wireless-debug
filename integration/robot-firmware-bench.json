@@ -1,6 +1,6 @@
 {
   "base_commit": "65ce14ec16f90c415335a2d7d0ea9d67d77b3261",
-  "patch_sha256": "0738a48340a44cb0ead1fa66069b22a6a363dc8dfb0faa1a497f53ce0a132f8b",
+  "patch_sha256": "e80d49bdc1fcd9e7beb24891ff91af92c7f0145e01ce73767062dd92e3082dee",
   "files": {
     ".gitignore": "d68711c49b6febfe61209c02421e109e5eba5d45e9be4e121dc1855b8a9745d6",
     "CMakeLists.txt": "33a1132de0d95715bfe5c53336a209ff747f055b3538e8f7fc84d19b10ca2365",
@@ -12,10 +12,10 @@
     "Core/Bench/wireless_rtt_stress.c": "7274adf69ee15aaae632470d59a74a073eecb10fa9508563458bcb1782a307ca",
     "Core/Bench/wireless_rtt_lean.c": "2a27c5ae86ba6943b6ed2a27a9ae8f1bb5fbf8ccc4277700ae92b892b08526cf",
     "docs/WIRELESS_RTT_BENCH.md": "f579e2d03ff1b994fe83b06f22aa9153cf26338158b91fe6de6f02c661331d42",
-    "docs/VSCODE_WIRELESS_DEBUG.md": "1d8def7a352f85c8d18f62eac536f3abe5b4d24754445bd80eea95d058c0be86",
+    "docs/VSCODE_WIRELESS_DEBUG.md": "be4a9e96198a83f1c3bb12acbc37526bb0ee6fb7998e382d0bd7bc778ddce7bf",
     ".vscode/launch.json": "8ee214458bb7bf76d04b9824af189d5e53db55f84cb49cdef8b8b97c30c840f5",
     ".vscode/tasks.json": "41c3deebad9e29d8bcb2c3b8cff75a0481bb48a9c46e20ef2b797e2ae2f4ceca",
-    ".vscode/settings.json": "d70c3f40a85499abf51d31b3eaef2bd8bfa08d8baecbbedd7b21223a396bc3b2",
+    ".vscode/settings.json": "e1be4caa2ff3d88daf0d32259ba448416e9c175f92248544767e112001376081",
     ".vscode/extensions.json": "d56cd9773318df49664b604ffbdba50ab3264d8d88588bd9112eb36b02d16335",
     "tools/connect-wireless-probe.ps1": "8dbeb144427c23012968b991ec6f51bdb4887890eef6d71beb5b9571705bbbd0"
   },

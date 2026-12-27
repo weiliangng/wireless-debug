@@ -163,6 +163,33 @@ Both reset/restart overrides use `starti`, because this port's generic
 extra live-watch GDB connections are disabled. FreeRTOS task enumeration is not
 implemented; ordinary current-context stack inspection is supported.
 
+### Basic debug panels and watches
+
+The optional local VS Code helper restores Variables, Watch, Call Stack,
+Breakpoints and Debug Console, and hides empty views from other probe backends.
+It pauses the active wireless Cortex-Debug session and seeds twelve validated
+watches: CPU clock, RTOS ticks/task count/free heap/current task name, the robot,
+power and game referee structs, referee receive counters, PC and SP. Structs and
+arrays can be expanded in Watch. F5 resumes; pause again to refresh values.
+It does not flash, reset or start another GDB client.
+
+Install `wireless-debug-workbench-0.1.1.vsix` from the release, or build it locally
+using Python's standard library:
+
+```powershell
+python scripts/package-vscode-panels.py
+code --install-extension dist/wireless-debug-workbench-0.1.1.vsix
+```
+
+With the wireless debug session active, run **Wireless Debug: Set Up Basic Panels
+and Watches** from Ctrl+Shift+P. It also performs this setup once on first
+activation in the robot project. Watches/layout persist in VS Code; the helper
+sets automatic opening on a debug break, inline values and a floating toolbar.
+The local diagnostic report is `.vscode/wireless-debug-panels-status.json`.
+These are ordinary paused GDB watches. Empty Cortex Live Watch/STM32Cube panels
+are not continuous RTT viewers; reopen those views separately for another probe
+workflow if needed.
+
 ## 5. Command-line debugging
 
 Build as usual; the entire ELF stays on the PC. No ST-Link/OpenOCD process is

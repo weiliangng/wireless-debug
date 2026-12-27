@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "paused": true,
+  "previouslyPaused": true,
+  "watches": [
+    {
+      "expression": "SystemCoreClock",
+      "value": "168000000",
+      "type": "uint32_t",
+      "expandable": false
+    },
+    {
+      "expression": "xTickCount",
+      "value": "651053",
+      "type": "volatile TickType_t",
+      "expandable": false
+    },
+    {
+      "expression": "uxCurrentNumberOfTasks",
+      "value": "13",
+      "type": "volatile UBaseType_t",
+      "expandable": false
+    },
+    {
+      "expression": "xFreeBytesRemaining",
+      "value": "25944",
+      "type": "size_t",
+      "expandable": false
+    },
+    {
+      "expression": "((TCB_t *)pxCurrentTCB)->pcTaskName",
+      "value": "[16]",
+      "type": "char [16]",
+      "expandable": true
+    },
+    {
+      "expression": "ref_robot_data",
+      "value": "{...}",
+      "type": "ref_game_robot_data2_t",
+      "expandable": true
+    },
+    {
+      "expression": "ref_power_data",
+      "value": "{...}",
+      "type": "ref_robot_power_data_t",
+      "expandable": true
+    },
+    {
+      "expression": "ref_game_state",
+      "value": "{...}",
+      "type": "ref_game_state_t",
+      "expandable": true
+    },
+    {
+      "expression": "ref_robot_data_txno",
+      "value": "10673",
+      "type": "uint32_t",
+      "expandable": false
+    },
+    {
+      "expression": "ref_power_data_txno",
+      "value": "7951",
+      "type": "uint32_t",
+      "expandable": false
+    },
+    {
+      "expression": "$pc",
+      "value": "0x800f370 <prvIdleTask+12>",
+      "type": "void (*)()",
+      "expandable": false
+    },
+    {
+      "expression": "$sp",
+      "value": "0x20000f08 <Idle_Stack.2+1000>",
+      "type": "void *",
+      "expandable": false
+    }
+  ],
+  "views": [
+    "workbench.debug.action.focusVariablesView",
+    "workbench.debug.action.focusCallStackView",
+    "workbench.debug.action.focusBreakpointsView",
+    "workbench.debug.action.focusWatchView"
+  ],
+  "hiddenEmptyViews": [
+    "platformio-debug.peripherals",
+    "platformio-debug.registers",
+    "platformio-debug.memory",
+    "platformio-debug.disassembly",
+    "st-cube-debug-core.device-view",
+    "st-cube-debug-core.live-watch",
+    "cortex-debug.liveWatch"
+  ],
+  "errors": []
+}

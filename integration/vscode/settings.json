@@ -3,5 +3,8 @@
   "cmake.configureOnOpen": false,
   "cmake.cmakePath": "C:/ST/STM32CubeCLT_1.22.0/CMake/bin/cmake.exe",
   "cortex-debug.armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
-  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+  "debug.openDebug": "openOnDebugBreak",
+  "debug.inlineValues": "on",
+  "debug.toolBarLocation": "floating"
 }

@@ -660,7 +660,7 @@ diff --git a/docs/VSCODE_WIRELESS_DEBUG.md b/docs/VSCODE_WIRELESS_DEBUG.md
 new file mode 100644
 --- /dev/null
 +++ b/docs/VSCODE_WIRELESS_DEBUG.md
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,76 @@
 +# VS Code wireless flash and debug
 +
 +Open the **robot_firmware folder itself** in VS Code. Cortex-Debug, CMake Tools
@@ -721,6 +721,22 @@ new file mode 100644
 +The task launches Windows PowerShell through its absolute `${env:SystemRoot}`
 +path; the connection helper also uses an absolute path for netsh. This avoids
 +depending on Windows utility directories being present in VS Code's task PATH.
++
++## Basic inspection panels
++
++The installed local **Wireless Debug Panels** helper provides the command
++**Wireless Debug: Set Up Basic Panels and Watches** (Ctrl+Shift+P). With this
++project's wireless session active, it pauses the existing session, restores
++Variables/Watch/Call Stack/Breakpoints/Debug Console and adds twelve basic
++watches. It hides empty panels for other probe backends. CPU clock, RTOS state,
++referee structs/counters, PC and SP are included; expand the structs for fields.
++F5 resumes and Pause refreshes the values. It never flashes or resets the MCU.
++
++The helper source and its dependency-free VSIX packager are in the sibling
++wireless-debug repository. Watch values and layout persist in VS Code's workspace
++state. `.vscode/settings.json` keeps debug-break focus, inline values and toolbar
++preferences; `.vscode/wireless-debug-panels-status.json` is an ignored local
++diagnostic report.
 diff --git a/.vscode/launch.json b/.vscode/launch.json
 new file mode 100644
 --- /dev/null
@@ -833,13 +849,16 @@ diff --git a/.vscode/settings.json b/.vscode/settings.json
 new file mode 100644
 --- /dev/null
 +++ b/.vscode/settings.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,10 @@
 +{
 +  "cmake.useCMakePresets": "always",
 +  "cmake.configureOnOpen": false,
 +  "cmake.cmakePath": "C:/ST/STM32CubeCLT_1.22.0/CMake/bin/cmake.exe",
 +  "cortex-debug.armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
-+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
++  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
++  "debug.openDebug": "openOnDebugBreak",
++  "debug.inlineValues": "on",
++  "debug.toolBarLocation": "floating"
 +}
 diff --git a/.vscode/extensions.json b/.vscode/extensions.json
 new file mode 100644

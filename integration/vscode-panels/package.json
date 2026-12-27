@@ -1,0 +1,14 @@
+{
+  "name": "wireless-debug-workbench",
+  "displayName": "Wireless Debug Panels",
+  "description": "Restore basic debug views and seed robot firmware watches through VS Code's API.",
+  "publisher": "weiliangng",
+  "version": "0.1.1",
+  "engines": {"vscode": "^1.85.0"},
+  "categories": ["Debuggers"],
+  "main": "./extension.cjs",
+  "activationEvents": ["onStartupFinished", "onUri", "onCommand:wirelessDebug.configureWorkbench"],
+  "contributes": {
+    "commands": [{"command": "wirelessDebug.configureWorkbench", "title": "Wireless Debug: Set Up Basic Panels and Watches"}]
+  }
+}
