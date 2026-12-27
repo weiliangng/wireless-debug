@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep upstream bytes identical to the pinned source manifest.
+vendor/** -text

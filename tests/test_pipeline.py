@@ -7,11 +7,9 @@ import unittest
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'host'))
-sys.path.insert(0,str(ROOT.parent/'scv2-dashboard'/'src'))
 from wireless_debug.protocol import LineFramer, encode_w1, is_allowlisted_telemetry
 from wireless_debug.adapter import W1Adapter
-from wireless import WirelessRecord
-from scv2_dashboard import parse_t1, FIELDS, T2_FIELDS, T4_FIELDS
+from wireless_debug.dashboard_contract import WirelessRecord, parse_t1, FIELDS, T2_FIELDS, T4_FIELDS
 
 class Tests(unittest.TestCase):
     def test_fragment_and_crlf(self):
@@ -27,9 +25,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(f.feed(b'T2,1\n')[0],[b'T2,1'])
 
     def test_filter(self):
-        for prefix in ('T1','T2','T3','T4','D1','D2','L1'):
+        for prefix in ('T4','D2','L1'):
             self.assertTrue(is_allowlisted_telemetry((prefix+',0').encode()))
-        for bad in (b'CLI,1',b'T4,\x00',b'W1,1',b''):
+        for bad in (b'T1,0',b'T2,0',b'T3,0',b'D1,0',b'CLI,1',b'T4,\x00',b'W1,1',b''):
             self.assertFalse(is_allowlisted_telemetry(bad))
 
     def test_invalid_metadata(self):
@@ -45,19 +43,19 @@ class Tests(unittest.TestCase):
         self.assertEqual([record.payload for record in accepted],[b'T4,2'])
 
     def test_dashboard(self):
-        for name,fields in [('T1',FIELDS),('T2',T2_FIELDS),('T3',T2_FIELDS),('T4',T4_FIELDS)]:
+        for name,fields in [('T4',T4_FIELDS)]:
             raw=(name+','+','.join('0' for _ in fields)).encode()
             record=WirelessRecord.parse(encode_w1(1,10,20,0,raw).decode())
             self.assertEqual(record.telemetry,raw.decode())
             self.assertIsNotNone(parse_t1(record.telemetry))
-        for name in ('D1','D2','L1'):
+        for name in ('D2','L1'):
             raw=(name+',0').encode()
             self.assertEqual(WirelessRecord.parse(encode_w1(1,0,1,0,raw).decode()).telemetry,raw.decode())
 
     def test_bounds_and_backpressure(self):
         a=W1Adapter('127.0.0.1',1,queue_records=2)
         a.open_dashboard_client(0)
-        a.ingest_rtt_bytes(b'T1,0\n'*5,now_us=1)
+        a.ingest_rtt_bytes(b'T4,0\n'*5,now_us=1)
         self.assertEqual(a.stats.queue_drops,3)
         self.assertLessEqual(a.stats.queue_depth,2)
         a.assemble_batch(2)
@@ -65,7 +63,7 @@ class Tests(unittest.TestCase):
             def send(self,data): raise BlockingIOError()
         self.assertEqual(a.poll_send(Blocked(),3),'pending')
         self.assertEqual(a.poll_send(Blocked(),600002),'timeout')
-        a.ingest_rtt_bytes(b'T1,0\n',now_us=1)
+        a.ingest_rtt_bytes(b'T4,0\n',now_us=1)
         self.assertEqual(a.assemble_batch(1000000),b'')
         self.assertGreater(a.stats.age_drops,0)
 

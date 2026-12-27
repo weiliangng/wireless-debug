@@ -1,79 +1,58 @@
 # Wireless Debug
 
-An isolated integration project for wireless SCV2 debugging and telemetry using
-an ESP32, Black Magic Debug and SEGGER RTT. The current milestone is a working
-transport bench test. Real target SWD debugging, flashing and RTT extraction
-remain to be implemented and tested after wiring.
+Actual ESP32 Black Magic Debug with an RTT TCP backend and SCV2 dashboard adapter.
 
-## What runs today
+| Tracked source | Pin | Location |
+|---|---|---|
+| ESP32 Black Magic | `dfa618d7b5d6643f934a917fb210e18aa730c745` | `vendor/esp32_blackmagic` |
+| SEGGER RTT V8.58.0 | `4d8feab3150f86f37a9d323ddc88d6cdf5673072` | `vendor/segger-rtt` |
 
-- A classic ESP32 test image creates a `WirelessDebug-TEST-xxxxxx` access point.
-  The test password is `33013401`, matching the serial bridge convention.
-- `/status` identifies the image as `MOCK_TRANSPORT_ONLY`. Port 19021 emits
-  synthetic T4 records at 10 Hz. It does no SWD, target UART or RTT capture.
-- A Python adapter reads raw CSV over TCP and publishes unchanged records in
-  W1 envelopes on loopback port 8881, with 100 ms batches and one viewer.
-- The current production SCV2 dashboard accepts this output through its
-  **Wi-Fi TCP (100 ms)** transport at `127.0.0.1:8881`.
-- Unit and real TCP tests import the sibling dashboard's production parsers.
+Both are ordinary tracked source trees, with original notices retained. No submodules, binary toolchains, SDK archives or Git LFS downloads are stored here. See [provenance](THIRD_PARTY.md) and [source pins](upstream-lock.json).
 
-No GDB server is implemented by the test image. Port 2345 is reserved for the
-future real Black Magic integration. Synthetic data must only be used in an
-offline test dashboard session.
+## Build
 
-## Build and isolated test
-
-Use Python 3.10 or later. The host adapter itself uses the standard library.
-The integration tests use the existing sibling `scv2-dashboard/.venv`, including
-its Qt dependencies. Set a different dashboard path in the scripts if needed.
+Install/cache the versions listed in [build-tools.lock.json](build-tools.lock.json). The firmware uses PlatformIO 6.1.19, platform `espressif32@6.13.0` and ESP-IDF 5.5.3.
 
 ```powershell
-./scripts/test-host.ps1
-& ../scv2-dashboard/.venv/Scripts/python.exe scripts/generate-fixture.py
-platformio run
-# Replaces the connected classic ESP32 firmware. Target wires must be disconnected.
-platformio run -t upload --upload-port COM5
+platformio run -d firmware/blackmagic
+# Build from an already populated local tool cache with network access blocked in Python.
+pwsh -File scripts/build-offline.ps1
 ```
 
-Join the test AP using the USB Wi-Fi adapter. Keep the PC's other adapter on its
-usual network. Then run the physical radio and dashboard parser test.
+The repository is source-only. An offline build requires those tools and their Python dependencies to be installed beforehand. The script checks cached package versions and prevents pip/component downloads. Keep Windows tool-cache paths short because ESP-IDF linker commands can exceed Windows command-length limits. The default PlatformIO cache path was validated on this PC.
+
+The earlier Arduino mock firmware and its extra toolchain have been removed. Current telemetry forwarding accepts **T4, D2 and L1** only.
+
+## ESP32 endpoints
+
+The real firmware creates AP `WirelessDebug-BMD-RTT`, password `33013401`, at `192.168.4.1`.
+
+- TCP **2345** runs the actual Black Magic GDB server.
+- TCP **19021** exports raw RTT up-channel **1** through a bounded queue.
+- RTT network input is discarded. It cannot send target commands.
+
+This is a bench AP with an unauthenticated GDB protocol inside it. The compiled preset assigns GPIO14 to SWDIO and GPIO13 to SWCLK. Actual target wiring is still unsoldered and unverified.
+
+## Bench test
+
+Join the AP with the USB Wi-Fi adapter, then run
 
 ```powershell
-& ../scv2-dashboard/.venv/Scripts/python.exe scripts/test-radio.py --interface 'Wi-Fi 5'
-$env:PYTHONPATH = 'host'
-python -m wireless_debug --source 192.168.4.1 --source-ip <USB-adapter-IPv4> --interface-index <USB-interface-index>
+python scripts/test-blackmagic-radio.py --interface 'Wi-Fi 5' --output evidence/blackmagic-radio.json
+python -m unittest discover -s tests -v
 ```
 
-The radio test uses Windows `IP_UNICAST_IF` and an explicit source IPv4 address.
-It fails if that interface has no usable address. The CLI uses the same binding
-when supplied both options. Use the dashboard with the adapter running and the
-automated test stopped, since the publisher accepts one viewer.
+The radio test explicitly binds the selected Windows interface and source IPv4. It exercises real GDB commands, SEGGER's actual ring buffer, Black Magic's control-block search and RTT reader, TCP, the W1 adapter and the tracked production dashboard parser. Its target-memory callback uses bounded **local ESP32 memory**, with no external SWD access. It also checks draining and GDB responsiveness after the viewer disconnects.
 
-For a hardware-free test, run `python scripts/mock-rtt.py` in a separate terminal,
-then `python -m wireless_debug` with `PYTHONPATH=host`.
+`monitor rtt_selftest` runs the bench inside the actual probe firmware and refuses an attached target. Test data is synthetic T4 telemetry. Real SCV2 attachment, breakpoints, target flashing and physical SWD RTT are untested.
 
-## Protocol and limits
+## Dashboard
 
-The adapter follows `ESP-Serial-Bridge` W1 field order, allowlist
-T1/T2/T3/T4/D1/D2/L1, 640-byte capture capacity, bounded queue, 100 ms batching,
-500 ms queue age and send timeout. CR is removed and LF delimits records.
-Incoming dashboard bytes are discarded. Telemetry travels only toward the PC.
-The allowlist validates prefixes and printable ASCII. Full field schema
-validation belongs to the dashboard. It never rewrites payload fields.
+```powershell
+$env:PYTHONPATH='host'
+python -m wireless_debug --source 192.168.4.1 --source-ip <USB-IPv4> --interface-index <USB-index>
+```
 
-W1 capture/prepared timestamps are **host monotonic receipt and batching times**
-in this prototype. Its boot ID identifies a host adapter session. They do not
-measure MCU generation time, RTT polling delay or ESP capture time. Drop counts
-cover adapter oversize, queue and age losses, and cannot reveal target RTT buffer
-losses. Pending batch abandonment has a separate diagnostic counter.
+Connect SCV2 Dashboard's **Wi-Fi TCP (100 ms)** transport to `127.0.0.1:8881`. W1 timestamps represent host receipt and batching, not target sample age or SWD latency. The intended wired path is SCV2 emitter → SEGGER RTT channel 1 → SWD → ESP32 → TCP → W1 adapter → dashboard.
 
-## Next integration milestone
-
-The intended path is SCV2 record emitter → SEGGER RTT up-buffer → ESP32 SWD
-reader → raw RTT TCP 19021 → host W1 adapter → existing dashboard. GDB uses a
-separate TCP connection on port 2345 to the real Black Magic server.
-
-See [architecture and source audit](docs/architecture.md),
-[hardware validation](docs/hardware-validation.md) and
-[validation results](docs/validation.md). Existing SCV2, dashboard and serial
-bridge checkouts are unchanged. No target pin assignments have been assumed.
+The target-side nonblocking sink is `integration/scv2_rtt_sink.c`. It is compiled by the ESP32 bench and has not been integrated into the SCV2 ARM application. See [architecture](docs/architecture.md) and [validation](docs/real-firmware-validation.md).

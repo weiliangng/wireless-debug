@@ -1,48 +1,31 @@
-# Architecture and source audit
+# Architecture
 
-The audit pins Ebiroll/esp32_blackmagic to
-`dfa618d7b5d6643f934a917fb210e18aa730c745`.
-Its [README](https://github.com/Ebiroll/esp32_blackmagic/tree/dfa618d7b5d6643f934a917fb210e18aa730c745)
-documents classic ESP32 WROVER-KIT support and GDB TCP 2345.
-Its [CMake source](https://github.com/Ebiroll/esp32_blackmagic/blob/dfa618d7b5d6643f934a917fb210e18aa730c745/main/CMakeLists.txt)
-explicitly excludes rtt.c because the platform has no rtt_if.h backend.
-The [stm32l4.c target driver](https://github.com/Ebiroll/esp32_blackmagic/blob/dfa618d7b5d6643f934a917fb210e18aa730c745/main/target/stm32l4.c)
-includes STM32G4 support. That source support is not proof of SCV2 attachment or
-flash correctness. The real upstream ESP-IDF firmware has not been built here.
-This repository's successful Arduino build applies only to the isolated test image.
+The repository contains a complete pinned ESP32 Black Magic source tree and the complete SEGGER RTT V8.58.0 target source tree. See `upstream-lock.json` and `vendor/source-manifest.json` for revisions and file hashes.
 
-## Work still required for real debugging
+## Real probe
 
-1. Build the pinned real Black Magic port for the verified classic ESP32 board.
-   Review GPIOs against actual board labels and boot strapping before wiring.
-2. Implement its RTT platform backend and bounded polling in the GDB server loop.
-   Expose the selected up-channel on a dedicated raw TCP endpoint. Disconnects
-   and a stalled viewer must not block SWD/GDB service. Merely enabling an RTT
-   build definition does not implement this backend.
-3. Add SEGGER RTT to SCV2 under its applicable license. Emit the existing complete
-   LF-terminated telemetry records into a nonblocking RTT up-buffer without
-   changing record order or control-loop timing. Keep command input separate.
-4. Confirm target MCU, matching ELF and RTT control-block location. Validate real
-   record identity against the existing USB capture and test reconnects.
-5. Validate GDB attach, breakpoints and memory reads with SCV2 in a safe bench
-   state. Target reset, halt, resume and flashing need a separately authorized
-   hardware test. Software simulations cannot establish these results.
+The `firmware/blackmagic` project uses ESP-IDF 5.5.3 through the pinned PlatformIO platform 6.13.0. It compiles upstream target drivers including STM32G4 support in `main/target/stm32l4.c`. The local CMake patch enables the upstream RTT reader. The original `rtt_if.h` declares the platform API. Wireless Debug supplies that API's TCP implementation.
 
-## Wiring gate
+The actual GDB server listens on TCP 2345. GDB owns target memory access and calls the upstream RTT polling code while the target runs. RTT normally requires an attached target and an active GDB session. It is not currently an autonomous reader after GDB detaches.
 
-Connections are currently unsoldered. Before powering a wired prototype, record
-the physical ESP32 header pins and SCV2 SWDIO, SWCLK, GND, VTref and optional NRST
-connections from their actual schematics/labels. Use matching logic levels and a
-common ground. Decide target power ownership explicitly to avoid backfeeding.
-Do not use the WROVER-KIT preset's GPIO numbers as evidence of current wiring.
+Only RTT up-channel 1 enters an eight-chunk queue. Enqueue never waits on Wi-Fi. A separate FreeRTOS task sends raw bytes on TCP 19021, accepts one client, discards incoming bytes and yields at least one tick. A partially sent chunk is completed within a 100 ms send deadline or the client is closed. Full queues and absent viewers count transport drops. Upstream advances the target ring read pointer before transport delivery, so drops are possible and visible through the backend counter. The stream carries raw bytes and no target-side drop counters.
 
-## Dependencies and licensing
+The host adapter filters complete printable allowlisted CSV records and adds W1 envelopes for the existing dashboard. Receipt and preparation timestamps are host monotonic times. They do not measure MCU generation time or SWD latency.
 
-No Black Magic or SEGGER source is vendored here. The inspected Black Magic
-target source is GPL-3.0-or-later. A derived firmware must preserve its applicable
-license and source obligations. SEGGER RTT is a separate target-side dependency
-whose distribution terms must be reviewed for the actual version used. This
-prototype does not require J-Link software or a J-Link probe. Host tests import
-the user's existing dashboard checkout without copying it into this repository.
-The local serial bridge provides W1 conventions, AP/password conventions and
-the reproducible pinned `espressif32@7.0.1` build convention.
+## Local-memory bench
+
+`monitor rtt_selftest` is available only with no attached target. It initializes the real SEGGER control block and a 2048-byte channel-1 ring through `integration/scv2_rtt_sink.c`. It emits twenty synthetic T4 records through the real `SEGGER_RTT_Write`, invokes the actual Black Magic control-block search and `poll_rtt`, and checks that the ring is drained. The 4800-byte stream wraps the ring more than twice.
+
+The target memory callbacks permit only the local control block and its up buffers. They copy memory on the ESP32 and perform no SWD transactions. GDB remains the only task executing the RTT engine, avoiding concurrent changes to its global state. The bench disables RTT and resets its search/channel selection afterward.
+
+This validates the SEGGER/BMD memory-layout contract, control-block search, ring wrap, reader tail updates, RTT TCP backend, GDB commands and dashboard protocol path. It does not validate physical debug access, SCV2 firmware timing or flash operations.
+
+## Physical target gate
+
+The target connections remain unsoldered. Verify actual SWDIO, SWCLK, GND, logic reference and power ownership against both boards before wiring. The compiled classic ESP32 preset assigns SWDIO to GPIO14 and SWCLK to GPIO13. This is configuration information, not evidence of physical wiring.
+
+The next physical test must verify target identity and matching ELF before interpreting named memory. Actual attach, breakpoints, target flash, RTT throughput and record identity against SCV2 USB telemetry still require bench validation. The real SEGGER source and sink have been compiled by the ESP32 bench, but are not yet integrated into an SCV2 ARM application.
+
+## Source-only offline scope
+
+The repository tracks sources and tool-version metadata. Per the user's size preference, it excludes binary toolchains, SDK archives and the earlier Arduino mock firmware. Offline compilation requires a prepopulated tool cache matching build-tools.lock.json. The offline script disables Python outbound connections, pip indexes and the IDF component manager. No sibling checkout or GUI dependency is needed for the host tests. Windows tool-cache paths must be kept short enough for the IDF link commands.

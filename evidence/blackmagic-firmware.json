@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "project": "actual Black Magic plus RTT",
+  "chip": "ESP32-D0WD-V3 rev3.1, 4MB",
+  "platform": "espressif32@6.13.0",
+  "esp_idf": "5.5.3",
+  "upstream": "dfa618d7b5d6643f934a917fb210e18aa730c745",
+  "segger_rtt": "V8.58.0 / 4d8feab3150f86f37a9d323ddc88d6cdf5673072",
+  "ram_bytes": 43460,
+  "flash_program_bytes": 937155,
+  "upload": "passed, flash hash verified",
+  "files": {
+    "bootloader.bin": {
+      "bytes": 26160,
+      "sha256": "bb13a87ceaa14b7a54779996e2a1174bee7af901d8fac580c029bfa6a08b6c82"
+    },
+    "partitions.bin": {
+      "bytes": 3072,
+      "sha256": "5295e8c42d6fb5f95e4e8a185932c6191d27cfc5078322475347e40e71af815a"
+    },
+    "firmware.bin": {
+      "bytes": 937552,
+      "sha256": "46c07bc349f9edba18b455e8f9d830b563099bebc5bebca77714db92017df503"
+    },
+    "firmware.elf": {
+      "bytes": 9773604,
+      "sha256": "625608626dc133da010950046e0c20edbaa0f85d916069af48298ce390ae7263"
+    }
+  },
+  "local_artifact_location": "%LOCALAPPDATA%/WirelessDebug/artifacts/blackmagic"
+}

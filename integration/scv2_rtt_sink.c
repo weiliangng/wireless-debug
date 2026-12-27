@@ -1,7 +1,8 @@
 /* Optional target integration template, not part of the ESP32 test image.
  * Supply SEGGER_RTT.h and its implementation under their own license.
  * Call init once before telemetry starts. Only the telemetry task writes here.
- * Not yet built or tested against SCV2 or a real SEGGER RTT implementation.
+ * Built against the vendored real SEGGER implementation by the ESP32 bench.
+ * Not yet built or tested in the SCV2 ARM firmware.
  */
 #include "SEGGER_RTT.h"
 #include <stddef.h>

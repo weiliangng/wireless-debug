@@ -2,15 +2,30 @@
   "esp32_blackmagic": {
     "url": "https://github.com/Ebiroll/esp32_blackmagic",
     "commit": "dfa618d7b5d6643f934a917fb210e18aa730c745",
-    "vendored": false,
-    "built": false,
-    "rtt_backend_present": false
+    "vendored": true,
+    "built": true,
+    "rtt_backend_present": true,
+    "path": "vendor/esp32_blackmagic",
+    "local_patch_files": [
+      "main/CMakeLists.txt",
+      "main/main.c",
+      "main/platform.c"
+    ]
   },
-  "platformio_platform": "espressif32@7.0.1",
   "test_board": "esp32dev",
   "segger_rtt": {
-    "vendored": false,
-    "version": null,
-    "required_for": "future SCV2 target integration"
-  }
+    "vendored": true,
+    "version": "V8.58.0",
+    "required_for": "future SCV2 target integration",
+    "path": "vendor/segger-rtt",
+    "url": "https://github.com/SEGGERMicro/RTT",
+    "commit": "4d8feab3150f86f37a9d323ddc88d6cdf5673072",
+    "used_by": [
+      "ESP32 local-memory bench",
+      "future SCV2 target integration"
+    ]
+  },
+  "blackmagic_platform": "espressif32@6.13.0",
+  "esp_idf": "5.5.3",
+  "offline_policy": "Sources tracked, toolchains externally installed/cached per build-tools.lock.json"
 }

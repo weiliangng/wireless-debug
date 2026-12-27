@@ -1,0 +1,9 @@
+{
+  "upstream_base_commit": "e757adb718b145b4b9b486d9b4140b7e9aadde25",
+  "local_modifications_at_snapshot": true,
+  "files": {
+    "scv2_dashboard.py": "d0e8a48eda6d50e122aa691551e555a8d7821376e91476bf2bfce41c8518fb32",
+    "wireless.py": "ef4fd3c72bce58f94a65a7730f07e43acfe4643dbcd833b4b96c351f39f13350",
+    "telemetry_schema.py": "acca7fe8c53de5342a61334307a4cbc6b527fd3859d3c9afb1e9dcbd41090482"
+  }
+}

@@ -22,3 +22,8 @@ evidence/*.log
 .idea/
 .vscode/
 *.swp
+
+# Restored tools and all generated build outputs stay outside version control.
+.offline/
+sdkconfig.*
+!sdkconfig.defaults

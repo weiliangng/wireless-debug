@@ -14,7 +14,7 @@ MAX_QUEUE_AGE_US = 500_000
 PENDING_MAX_US = 500_000
 MAX_U32 = 0xFFFF_FFFF
 MAX_I63 = 0x7FFF_FFFF_FFFF_FFFF
-TELEMETRY_PREFIXES = (b"T1,", b"T2,", b"T3,", b"T4,", b"D1,", b"D2,", b"L1,")
+TELEMETRY_PREFIXES = (b"T4,", b"D2,", b"L1,")
 
 
 @dataclass(frozen=True)

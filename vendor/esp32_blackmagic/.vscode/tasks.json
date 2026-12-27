@@ -1,0 +1,41 @@
+{
+    "version": "2.0.0",
+    "command": "/usr/bin/bash",
+    "args": ["-c"],
+    "type": "shell",
+    "presentation" : { "reveal": "always" },
+    "options": {
+        "cwd": "${workspaceRoot}",
+    },
+    "tasks": [
+        {
+            "label": "build app",
+            "args": ["/usr/bin/make app"],
+            "group": "build",
+            "problemMatcher": {
+                "owner": "cpp",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
+                }
+            }
+        },
+        {
+            "label": "clean app",
+            "args": ["make app-clean"]
+        },
+        {
+            "label": "monitor",
+            "args": ["make monitor"]
+        },
+        {
+            "label": "flash app",
+            "args": ["make app-flash"]
+        }
+    ]
+}

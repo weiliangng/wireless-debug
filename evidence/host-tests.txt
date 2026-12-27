@@ -1,3 +1,6 @@
+test_dashboard_snapshot_integrity (test_offline_sources.OfflineSources.test_dashboard_snapshot_integrity) ... ok
+test_offline_guard_blocks_external_connection (test_offline_sources.OfflineSources.test_offline_guard_blocks_external_connection) ... ok
+test_vendored_source_integrity (test_offline_sources.OfflineSources.test_vendored_source_integrity) ... ok
 test_bounds_and_backpressure (test_pipeline.Tests.test_bounds_and_backpressure) ... ok
 test_dashboard (test_pipeline.Tests.test_dashboard) ... ok
 test_filter (test_pipeline.Tests.test_filter) ... ok
@@ -8,6 +11,6 @@ test_real_tcp_reconnect (test_pipeline.Tests.test_real_tcp_reconnect) ... ok
 test_source_reset_discards_partial (test_pipeline.Tests.test_source_reset_discards_partial) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.587s
+Ran 11 tests in 0.771s
 
 OK
