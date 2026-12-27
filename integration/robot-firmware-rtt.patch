@@ -1,0 +1,645 @@
+diff --git a/.gitignore b/.gitignore
+index 4029cf82..eb00a021 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -81,3 +81,9 @@ micro_ros_stm32cubemx_utils
+ 
+ # Local MCU crash/memory dumps
+ /mcu_dumps/
++
++# Opt-in RTT hardware benchmark build output.
++/build/RTTStress/
++/build/RTTLean/
++/build/RTTLean1K/
++/build/RTTLean256/
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b4bb363a..5522b262 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -63,12 +63,34 @@ target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE
+     $<$<COMPILE_LANGUAGE:C>:-Wno-error=implicit-function-declaration>
+ )
+ 
++option(WIRELESS_RTT_STRESS "Standalone DevC referee/RTT benchmark, actuator tasks disabled" OFF)
++option(WIRELESS_RTT_LEAN "Small target ring and binary variable snapshots" OFF)
++set(WIRELESS_RTT_RING_SIZE "512" CACHE STRING "Lean target RTT ring bytes")
++set(WIRELESS_DEBUG_ROOT "${CMAKE_SOURCE_DIR}/../wireless-debug" CACHE PATH "Pinned SEGGER source repository")
++set(ROBOT_LINKER_SCRIPT "${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld")
++if(WIRELESS_RTT_STRESS)
++    set(ROBOT_LINKER_SCRIPT "${CMAKE_SOURCE_DIR}/Core/Bench/STM32F407IGHX_RTT.ld")
++    if(WIRELESS_RTT_LEAN)
++        # Host ELF debug information does not occupy target flash.
++        target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -g3)
++        target_sources(${CMAKE_PROJECT_NAME} PRIVATE Core/Bench/wireless_rtt_lean.c)
++        target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE WIRELESS_RTT_LEAN=1
++            WD_RTT_RING_SIZE=${WIRELESS_RTT_RING_SIZE})
++    else()
++        target_sources(${CMAKE_PROJECT_NAME} PRIVATE Core/Bench/wireless_rtt_stress.c)
++    endif()
++    target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${WIRELESS_DEBUG_ROOT}/vendor/segger-rtt/RTT/SEGGER_RTT.c)
++    target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
++        Core/Bench ${WIRELESS_DEBUG_ROOT}/vendor/segger-rtt/RTT)
++    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE WIRELESS_RTT_STRESS=1)
++endif()
++
+ target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
+     -mcpu=cortex-m4
+     -mthumb
+     -mfpu=fpv4-sp-d16
+     -mfloat-abi=hard
+-    -T${CMAKE_SOURCE_DIR}/STM32F407IGHX_FLASH.ld
++    -T${ROBOT_LINKER_SCRIPT}
+     --specs=nano.specs
+     "SHELL:-u _printf_float"
+     "SHELL:-u _scanf_float"
+diff --git a/CMakePresets.json b/CMakePresets.json
+index 1744cd67..74a76200 100644
+--- a/CMakePresets.json
++++ b/CMakePresets.json
+@@ -16,6 +16,36 @@
+       "cacheVariables": {
+         "CMAKE_BUILD_TYPE": "Debug"
+       }
++    },
++    {
++      "name": "RTTStress",
++      "inherits": "Debug",
++      "cacheVariables": {
++        "WIRELESS_RTT_STRESS": "ON"
++      }
++    },
++    {
++      "name": "RTTLean",
++      "inherits": "RTTStress",
++      "cacheVariables": {
++        "CMAKE_BUILD_TYPE": "MinSizeRel",
++        "WIRELESS_RTT_LEAN": "ON",
++        "WIRELESS_RTT_RING_SIZE": "512"
++      }
++    },
++    {
++      "name": "RTTLean1K",
++      "inherits": "RTTLean",
++      "cacheVariables": {
++        "WIRELESS_RTT_RING_SIZE": "1024"
++      }
++    },
++    {
++      "name": "RTTLean256",
++      "inherits": "RTTLean",
++      "cacheVariables": {
++        "WIRELESS_RTT_RING_SIZE": "256"
++      }
+     }
+   ],
+   "buildPresets": [
+@@ -33,6 +63,28 @@
+       "targets": [
+         "flash_stlink"
+       ]
++    },
++    {
++      "name": "RTTStress",
++      "configurePreset": "RTTStress",
++      "targets": [
++        "standard_bot_v5C"
++      ]
++    },
++    {
++      "name": "RTTLean",
++      "configurePreset": "RTTLean",
++      "targets": ["standard_bot_v5C"]
++    },
++    {
++      "name": "RTTLean1K",
++      "configurePreset": "RTTLean1K",
++      "targets": ["standard_bot_v5C"]
++    },
++    {
++      "name": "RTTLean256",
++      "configurePreset": "RTTLean256",
++      "targets": ["standard_bot_v5C"]
+     }
+   ]
+ }
+diff --git a/Core/Src/freertos.c b/Core/Src/freertos.c
+index e967b0d9..21f978a2 100644
+--- a/Core/Src/freertos.c
++++ b/Core/Src/freertos.c
+@@ -127,7 +127,9 @@ void MX_FREERTOS_Init(void) {
+ 
+   /* Create the thread(s) */
+   /* creation of defaultTask */
++  #ifndef WIRELESS_RTT_STRESS
+   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
++#endif
+ 
+   /* USER CODE BEGIN RTOS_THREADS */
+   /* add threads, ... */
+diff --git a/Core/Tasks/Src/master_task.c b/Core/Tasks/Src/master_task.c
+index 998a806c..2630371a 100644
+--- a/Core/Tasks/Src/master_task.c
++++ b/Core/Tasks/Src/master_task.c
+@@ -31,7 +31,21 @@ QueueHandle_t g_buzzing_task_msg;
+ extern TaskHandle_t master_task_handle;
+ extern gimbal_control_t gimbal_ctrl_data;
+ 
++#ifdef WIRELESS_RTT_STRESS
++extern void wd_rtt_stress_task(void *argument);
++#endif
++
+ void master_task(void *argument) {
++#ifdef WIRELESS_RTT_STRESS
++    /* Standalone bench only. No system_init, motor, gimbal, chassis or launcher tasks. */
++    xTaskCreate(referee_processing_task, "referee_task", 512, NULL, 6, &referee_processing_task_handle);
++#ifdef WIRELESS_RTT_LEAN
++    xTaskCreate(wd_rtt_stress_task, "rtt_lean", 256, NULL, 2, NULL);
++#else
++    xTaskCreate(wd_rtt_stress_task, "rtt_stress", 1024, NULL, 2, NULL);
++#endif
++    vTaskDelete(NULL);
++#else
+ 	system_init();
+ 	vTaskDelay(1000);
+ 
+@@ -91,4 +105,5 @@ void master_task(void *argument) {
+ 		vTaskDelay(1000);
+ 	}
+ 
++#endif
+ }
+diff --git a/Core/Bench/SEGGER_RTT_Conf.h b/Core/Bench/SEGGER_RTT_Conf.h
+new file mode 100644
+--- /dev/null
++++ b/Core/Bench/SEGGER_RTT_Conf.h
+@@ -0,0 +1,13 @@
++#ifndef ROBOT_BENCH_RTT_CONFIG_H
++#define ROBOT_BENCH_RTT_CONFIG_H
++#define RTT_USE_ASM 0
++#define SEGGER_RTT_MAX_NUM_UP_BUFFERS 2
++#define SEGGER_RTT_MAX_NUM_DOWN_BUFFERS 1
++#ifdef WIRELESS_RTT_LEAN
++#define BUFFER_SIZE_UP 16
++#else
++#define BUFFER_SIZE_UP 256
++#endif
++#define BUFFER_SIZE_DOWN 16
++/* SEGGER's ARM defaults supply the Cortex-M4 BASEPRI locking and barriers. */
++#endif
+diff --git a/Core/Bench/STM32F407IGHX_RTT.ld b/Core/Bench/STM32F407IGHX_RTT.ld
+new file mode 100644
+--- /dev/null
++++ b/Core/Bench/STM32F407IGHX_RTT.ld
+@@ -0,0 +1,179 @@
++/**
++ ******************************************************************************
++ * @file      LinkerScript.ld
++ * @author    Auto-generated by STM32CubeIDE
++ * @brief     Linker script for STM32F407IGHx Device from STM32F4 series
++ *                      1024Kbytes FLASH
++ *                      64Kbytes CCMRAM
++ *                      128Kbytes RAM
++ *
++ *            Set heap size, stack size and stack location according
++ *            to application requirements.
++ *
++ *            Set memory bank area and size if external memory is used
++ ******************************************************************************
++ * @attention
++ *
++ * <h2><center>&copy; Copyright (c) 2020 STMicroelectronics.
++ * All rights reserved.</center></h2>
++ *
++ * This software component is licensed by ST under BSD 3-Clause license,
++ * the "License"; You may not use this file except in compliance with the
++ * License. You may obtain a copy of the License at:
++ *                        opensource.org/licenses/BSD-3-Clause
++ *
++ ******************************************************************************
++ */
++
++/* Entry Point */
++ENTRY(Reset_Handler)
++
++/* Highest address of the user mode stack */
++_estack = ORIGIN(RAM) + LENGTH(RAM);	/* end of "RAM" Ram type memory */
++
++_Min_Heap_Size = 0x400;	/* required amount of heap  */
++_Min_Stack_Size = 0x2000;	/* required amount of stack */
++
++/* Memories definition */
++MEMORY
++{
++  CCMRAM    (xrw)    : ORIGIN = 0x10000000,   LENGTH = 64K
++  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 128K
++  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 1024K
++}
++
++/* Sections */
++SECTIONS
++{
++  /* The startup code into "FLASH" Rom type memory */
++  .isr_vector :
++  {
++    . = ALIGN(4);
++    KEEP(*(.isr_vector)) /* Startup code */
++    . = ALIGN(4);
++  } >FLASH
++
++  /* The program code and other data into "FLASH" Rom type memory */
++  .text :
++  {
++    . = ALIGN(4);
++    *(.text)           /* .text sections (code) */
++    *(.text*)          /* .text* sections (code) */
++    *(.glue_7)         /* glue arm to thumb code */
++    *(.glue_7t)        /* glue thumb to arm code */
++    *(.eh_frame)
++
++    KEEP (*(.init))
++    KEEP (*(.fini))
++
++    . = ALIGN(4);
++    _etext = .;        /* define a global symbols at end of code */
++  } >FLASH
++
++  /* Constant data into "FLASH" Rom type memory */
++  .rodata :
++  {
++    . = ALIGN(4);
++    *(.rodata)         /* .rodata sections (constants, strings, etc.) */
++    *(.rodata*)        /* .rodata* sections (constants, strings, etc.) */
++    . = ALIGN(4);
++  } >FLASH
++
++  .ARM.extab   : {
++    . = ALIGN(4);
++    *(.ARM.extab* .gnu.linkonce.armextab.*)
++    . = ALIGN(4);
++  } >FLASH
++
++  .ARM : {
++    . = ALIGN(4);
++    __exidx_start = .;
++    *(.ARM.exidx*)
++    __exidx_end = .;
++    . = ALIGN(4);
++  } >FLASH
++
++  .preinit_array     :
++  {
++    . = ALIGN(4);
++    PROVIDE_HIDDEN (__preinit_array_start = .);
++    KEEP (*(.preinit_array*))
++    PROVIDE_HIDDEN (__preinit_array_end = .);
++    . = ALIGN(4);
++  } >FLASH
++
++  .init_array :
++  {
++    . = ALIGN(4);
++    PROVIDE_HIDDEN (__init_array_start = .);
++    KEEP (*(SORT(.init_array.*)))
++    KEEP (*(.init_array*))
++    PROVIDE_HIDDEN (__init_array_end = .);
++    . = ALIGN(4);
++  } >FLASH
++
++  .fini_array :
++  {
++    . = ALIGN(4);
++    PROVIDE_HIDDEN (__fini_array_start = .);
++    KEEP (*(SORT(.fini_array.*)))
++    KEEP (*(.fini_array*))
++    PROVIDE_HIDDEN (__fini_array_end = .);
++    . = ALIGN(4);
++  } >FLASH
++
++  /* Used by the startup to initialize data */
++  _sidata = LOADADDR(.data);
++
++  /* Initialized data sections into "RAM" Ram type memory */
++  .data :
++  {
++    . = ALIGN(4);
++    _sdata = .;        /* create a global symbol at data start */
++    *(.data)           /* .data sections */
++    *(.data*)          /* .data* sections */
++    *(.RamFunc)        /* .RamFunc sections */
++    *(.RamFunc*)       /* .RamFunc* sections */
++
++    . = ALIGN(4);
++    _edata = .;        /* define a global symbol at data end */
++
++  } >RAM AT> FLASH
++
++  /* Uninitialized data section into "RAM" Ram type memory */
++  . = ALIGN(4);
++  .bss :
++  {
++    /* This is used by the startup in order to initialize the .bss section */
++    _sbss = .;         /* define a global symbol at bss start */
++    __bss_start__ = _sbss;
++    *(.bss)
++    *(.bss*)
++    *(COMMON)
++
++    . = ALIGN(4);
++    _ebss = .;         /* define a global symbol at bss end */
++    __bss_end__ = _ebss;
++  } >RAM
++
++  /* User_heap_stack section, used to check that there is enough "RAM" Ram  type memory left */
++  ._user_heap_stack :
++  {
++    . = ALIGN(8);
++    PROVIDE ( end = . );
++    PROVIDE ( _end = . );
++    . = . + _Min_Heap_Size;
++    . = . + _Min_Stack_Size;
++    . = ALIGN(8);
++  } >RAM
++
++  /* Remove information from the compiler libraries */
++  /DISCARD/ :
++  {
++    libc.a ( * )
++    libm.a ( * )
++    libgcc.a ( * )
++  }
++
++  .ARM.attributes 0 : { *(.ARM.attributes) }
++}
+diff --git a/Core/Bench/wireless_rtt_stress.c b/Core/Bench/wireless_rtt_stress.c
+new file mode 100644
+--- /dev/null
++++ b/Core/Bench/wireless_rtt_stress.c
+@@ -0,0 +1,87 @@
++/* Opt-in standalone DevC test. No actuator tasks are started by this mode. */
++#include "board_lib.h"
++#include "task.h"
++#include "SEGGER_RTT.h"
++#include <string.h>
++
++extern ref_game_state_t ref_game_state;
++extern ref_game_robot_data2_t ref_robot_data;
++extern ref_robot_power_data_t ref_power_data;
++extern ref_buff_data_t ref_buff_data;
++extern uint32_t ref_robot_data_txno,ref_power_data_txno,ref_game_state_txno;
++
++typedef struct {
++    uint32_t attempts,accepted,rejected,offered_bytes,accepted_bytes;
++    uint32_t start_ms,end_ms,max_cycles,frame_bytes;
++} phase_stats_t;
++volatile phase_stats_t wd_rtt_phase_stats[7];
++volatile uint32_t wd_rtt_phase_ms=10000,wd_rtt_drain_ms=2000;
++volatile uint32_t wd_rtt_phase_mask=127;
++volatile uint32_t wd_rtt_batch_ms=100;
++volatile uint32_t wd_rtt_done,wd_rtt_seq,wd_rtt_run;
++volatile uint32_t wd_rtt_idle_counter;
++volatile uint32_t wd_rtt_pending_bytes;
++static char ring[32768] __attribute__((aligned(4)));
++static uint8_t frame[8192] __attribute__((aligned(4)));
++static const uint32_t sizes[7]={128,256,512,1024,2048,4096,8192};
++
++static uint32_t crc32(const uint8_t *data,uint32_t length) {
++    uint32_t crc=0xffffffffu;
++    for(uint32_t n=0;n<length;n++) {
++        crc^=data[n];
++        for(unsigned b=0;b<8;b++)crc=(crc>>1)^((0u-(crc&1u))&0xedb88320u);
++    }
++    return ~crc;
++}
++static void word(unsigned index,uint32_t value) {memcpy(frame+index*4,&value,4);}
++__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
++
++void wd_rtt_stress_task(void *argument) {
++    (void)argument;
++    SEGGER_RTT_Init();
++    if(SEGGER_RTT_ConfigUpBuffer(1,"Robot referee stress",ring,sizeof(ring),SEGGER_RTT_MODE_NO_BLOCK_SKIP))
++        for(;;)vTaskDelay(1000);
++    wd_rtt_run=HAL_GetUIDw0()^HAL_GetUIDw1()^HAL_GetTick();
++    CoreDebug->DEMCR|=CoreDebug_DEMCR_TRCENA_Msk;
++    DWT->CYCCNT=0;DWT->CTRL|=DWT_CTRL_CYCCNTENA_Msk;
++    /* Give the host time to attach RTT before the first offered frame. */
++    vTaskDelay(pdMS_TO_TICKS(1500));
++    for(uint32_t phase=0;phase<7;phase++) {
++        if(!(wd_rtt_phase_mask&(1u<<phase)))continue;
++        volatile phase_stats_t *stats=&wd_rtt_phase_stats[phase];
++        const uint32_t size=sizes[phase];stats->frame_bytes=size;
++        stats->start_ms=HAL_GetTick();
++        TickType_t next=xTaskGetTickCount();
++        while(HAL_GetTick()-stats->start_ms<wd_rtt_phase_ms) {
++            uint32_t start=DWT->CYCCNT;
++            uint32_t seq=wd_rtt_seq++;
++            word(0,0x31534652u);word(1,size);word(2,wd_rtt_run);word(3,seq);
++            word(4,phase);word(5,HAL_GetTick());word(6,stats->accepted);word(7,stats->rejected);
++            taskENTER_CRITICAL();
++            word(8,ref_robot_data_txno);word(9,ref_power_data_txno);word(10,ref_game_state_txno);
++            word(11,ref_robot_data.robot_id);word(12,ref_robot_data.current_HP);
++            word(13,ref_robot_data.chassis_power_limit);word(14,ref_power_data.buffer_energy);
++            word(15,ref_power_data.chassis_voltage);word(16,ref_power_data.chassis_current);
++            uint32_t power;memcpy(&power,&ref_power_data.chassis_power,4);word(17,power);
++            word(18,ref_buff_data.remaining_energy);word(19,ref_game_state.stage_remain_time);
++            taskEXIT_CRITICAL();
++            for(uint32_t i=80;i<size-4;i++)frame[i]=(uint8_t)(seq*17u+i*31u+phase);
++            uint32_t crc=crc32(frame,size-4);memcpy(frame+size-4,&crc,4);
++            stats->attempts++;stats->offered_bytes+=size;
++            if(SEGGER_RTT_Write(1,frame,size)==size){stats->accepted++;stats->accepted_bytes+=size;}
++            else stats->rejected++;
++            uint32_t elapsed=DWT->CYCCNT-start;
++            if(elapsed>stats->max_cycles)stats->max_cycles=elapsed;
++            vTaskDelayUntil(&next,pdMS_TO_TICKS(wd_rtt_batch_ms ? wd_rtt_batch_ms : 1));
++        }
++        stats->end_ms=HAL_GetTick();
++        vTaskDelay(pdMS_TO_TICKS(wd_rtt_drain_ms));
++    }
++    uint32_t drain_start=HAL_GetTick();
++    while(SEGGER_RTT_GetBytesInBuffer(1) && HAL_GetTick()-drain_start<30000)
++        vTaskDelay(pdMS_TO_TICKS(10));
++    wd_rtt_pending_bytes=SEGGER_RTT_GetBytesInBuffer(1);
++    wd_rtt_done=1;
++    wd_rtt_complete();
++    for(;;){wd_rtt_idle_counter++;vTaskDelay(1000);}
++}
+diff --git a/Core/Bench/wireless_rtt_lean.c b/Core/Bench/wireless_rtt_lean.c
+new file mode 100644
+--- /dev/null
++++ b/Core/Bench/wireless_rtt_lean.c
+@@ -0,0 +1,84 @@
++/* Standalone small-footprint RTT variable benchmark. Actuator tasks disabled. */
++#include "board_lib.h"
++#include "task.h"
++#include "SEGGER_RTT.h"
++#include <string.h>
++
++extern ref_game_state_t ref_game_state;
++extern ref_game_robot_data2_t ref_robot_data;
++extern ref_robot_power_data_t ref_power_data;
++extern ref_buff_data_t ref_buff_data;
++extern uint32_t ref_robot_data_txno,ref_power_data_txno,ref_game_state_txno;
++
++typedef struct {
++    uint32_t attempts,accepted,rejected,offered_bytes,accepted_bytes;
++    uint32_t start_ms,end_ms,max_cycles,frame_bytes;
++} phase_stats_t;
++volatile phase_stats_t wd_rtt_phase_stats[7];
++volatile uint32_t wd_rtt_phase_ms=10000,wd_rtt_drain_ms=2000;
++volatile uint32_t wd_rtt_phase_mask=1,wd_rtt_batch_ms=1,wd_rtt_frames_per_batch=16;
++volatile uint32_t wd_rtt_done,wd_rtt_seq,wd_rtt_run,wd_rtt_idle_counter,wd_rtt_pending_bytes;
++volatile uint64_t wd_rtt_producer_cycles;
++volatile uint32_t wd_rtt_stack_free_words;
++static char ring[WD_RTT_RING_SIZE] __attribute__((aligned(4)));
++static uint32_t frame[16];
++__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
++
++void wd_rtt_stress_task(void *argument)
++{
++    (void)argument;
++    SEGGER_RTT_Init();
++    if(SEGGER_RTT_ConfigUpBuffer(1,"Referee variables",ring,sizeof(ring),SEGGER_RTT_MODE_NO_BLOCK_SKIP))
++        for(;;)vTaskDelay(1000);
++    wd_rtt_run=HAL_GetUIDw0()^HAL_GetUIDw1()^HAL_GetTick();
++    __HAL_RCC_CRC_CLK_ENABLE();
++    CoreDebug->DEMCR|=CoreDebug_DEMCR_TRCENA_Msk;
++    DWT->CYCCNT=0;DWT->CTRL|=DWT_CTRL_CYCCNTENA_Msk;
++    vTaskDelay(pdMS_TO_TICKS(1500));
++    volatile phase_stats_t *stats=&wd_rtt_phase_stats[0];
++    stats->frame_bytes=sizeof(frame);stats->start_ms=HAL_GetTick();
++    TickType_t next=xTaskGetTickCount();
++    while((wd_rtt_phase_mask&1U) && HAL_GetTick()-stats->start_ms<wd_rtt_phase_ms) {
++        for(uint32_t n=0;n<wd_rtt_frames_per_batch;n++) {
++            uint32_t start=DWT->CYCCNT;
++            /* Avoid snapshot/CRC work for records already known not to fit. */
++            if(SEGGER_RTT_GetAvailWriteSpace(1)<sizeof(frame)) {
++                ++wd_rtt_seq;++stats->attempts;++stats->rejected;
++                stats->offered_bytes+=sizeof(frame);
++                wd_rtt_producer_cycles+=(uint32_t)(DWT->CYCCNT-start);
++                continue;
++            }
++            frame[0]=0x314c4652u;frame[1]=wd_rtt_run;frame[2]=wd_rtt_seq++;
++            taskENTER_CRITICAL();
++            frame[3]=ref_robot_data_txno;frame[4]=ref_power_data_txno;frame[5]=ref_game_state_txno;
++            frame[6]=ref_robot_data.robot_id;frame[7]=ref_robot_data.current_HP;
++            frame[8]=ref_robot_data.chassis_power_limit;frame[9]=ref_power_data.buffer_energy;
++            frame[10]=ref_power_data.chassis_voltage;frame[11]=ref_power_data.chassis_current;
++            memcpy(&frame[12],&ref_power_data.chassis_power,4);
++            frame[13]=ref_buff_data.remaining_energy;frame[14]=ref_game_state.stage_remain_time;
++            taskEXIT_CRITICAL();
++            /* F407 hardware CRC, no target lookup table or bytewise software loop.
++             * CRC is exclusive to this standalone bench. Production must arbitrate it. */
++            CRC->CR=CRC_CR_RESET;
++            for(unsigned i=0;i<15;i++)CRC->DR=frame[i];
++            frame[15]=CRC->DR;
++            stats->attempts++;stats->offered_bytes+=sizeof(frame);
++            if(SEGGER_RTT_Write(1,frame,sizeof(frame))==sizeof(frame)) {
++                stats->accepted++;stats->accepted_bytes+=sizeof(frame);
++            } else stats->rejected++;
++            uint32_t cycles=DWT->CYCCNT-start;
++            wd_rtt_producer_cycles+=cycles;
++            if(cycles>stats->max_cycles)stats->max_cycles=cycles;
++        }
++        vTaskDelayUntil(&next,pdMS_TO_TICKS(wd_rtt_batch_ms ? wd_rtt_batch_ms : 1));
++    }
++    stats->end_ms=HAL_GetTick();
++    vTaskDelay(pdMS_TO_TICKS(wd_rtt_drain_ms));
++    uint32_t drain_start=HAL_GetTick();
++    while(SEGGER_RTT_GetBytesInBuffer(1) && HAL_GetTick()-drain_start<30000)
++        vTaskDelay(pdMS_TO_TICKS(10));
++    wd_rtt_pending_bytes=SEGGER_RTT_GetBytesInBuffer(1);
++    wd_rtt_stack_free_words=uxTaskGetStackHighWaterMark(NULL);
++    wd_rtt_done=1;wd_rtt_complete();
++    for(;;){wd_rtt_idle_counter++;vTaskDelay(1000);}
++}
+diff --git a/docs/WIRELESS_RTT_BENCH.md b/docs/WIRELESS_RTT_BENCH.md
+new file mode 100644
+--- /dev/null
++++ b/docs/WIRELESS_RTT_BENCH.md
+@@ -0,0 +1,87 @@
++# Standalone DevC wireless RTT benchmark
++
++This opt-in profile uses the pinned SEGGER RTT sources in the sibling
++`wireless-debug` repository. The normal Debug profile remains unchanged.
++The hardware run was authorized for a standalone F407 DevC with actuator CAN,
++motors and launcher disconnected.
++
++```powershell
++cmake --preset RTTStress
++cmake --build --preset RTTStress --parallel 8
++```
++
++Set `WIRELESS_DEBUG_ROOT` when the source repository is elsewhere. Building
++does not flash. `Core/Bench/STM32F407IGHX_RTT.ld` reduces the C heap/stack
++reservations for this profile. The FreeRTOS heap remains 45000 bytes.
++
++In this profile, the master task starts referee UART reception and the RTT
++stress task. It skips system_init and the control, motor, chassis, launcher,
++gimbal, IMU and HUD task startup. The default USB task is also skipped. Normal
++HAL/peripheral initialization still occurs in main. This profile is for the
++standalone bench and does not represent a fully loaded running robot.
++
++Channel 1 has a 32768-byte nonblocking SKIP ring. Each 100 ms batch is one
++binary RFS1 frame, with an 80-byte header, deterministic test padding, and a
++little-endian CRC32 trailer. Frame sizes range from 128 to 8192 bytes including
++the header and CRC. The header snapshots actual referee data and receive
++counters under a critical section. Padding is generated test traffic. It never
++writes synthetic values into the referee state.
++
++Per-phase counters distinguish offered, accepted and rejected frames. A full
++RTT ring rejects an entire offered frame immediately. There is no application
++retry or overwrite of pending telemetry. TCP provides transport retransmission
++within its connection. Sequence numbers, CRC and final target counters detect
++loss after successful enqueue. W1/SCV2 CSV framing is not used by this binary
++bandwidth test.
++
++Seven default phases each offer for ten seconds, with two-second gaps. The
++target then waits up to thirty seconds for its RTT ring to drain. The host
++breaks at wd_rtt_complete, reads the counters, disables RTT and detaches. The
++bench idle loop and referee receiver continue afterward. The optional phase
++mask allows a single-size soak without changing the data generator.
++
++```powershell
++python ../wireless-debug/scripts/robot-rtt-stress.py --frequency 1000000 --output ../wireless-debug/evidence/robot-rtt-1mhz.json
++# This command flashes the RTTStress image through the ESP32.
++python ../wireless-debug/scripts/robot-rtt-stress.py --frequency 1000000 --only-size 1024 --phase-ms 60000 --output ../wireless-debug/evidence/robot-rtt-soak-1kb.json
++```
++
++Use `--skip-load` only when the connected target is already running the exact
++same selected-profile ELF. The script resets it through GDB for each run. It binds the
++RTT TCP socket to the selected USB adapter and records its source IP. GDB uses
++the route to the ESP32 AP. On this bench both sockets used 192.168.4.2 on the
++Realtek USB adapter. The host requires the installed GNU Arm GDB/nm tools.
++
++The receiver validates every complete CRC and every test-padding byte, reports
++duplicates and compares received frames against the target's accepted counts.
++The reported generator/write maximum includes formatting, CRC, enqueue and task
++preemption measured by DWT cycles. Host arrival gaps are not one-way latency,
++because the MCU and PC clocks are not synchronized.
++
++No normal robot image is automatically restored after the test. The board
++remains in this bench image with actuator tasks disabled. Restore the normal
++firmware explicitly before returning it to robot service.
++
++## Small target footprint
++
++`RTTLean256`, `RTTLean` and `RTTLean1K` select 256-, 512- and 1024-byte channel-1 rings. They inherit the standalone actuator-disabled startup, use MinSizeRel optimization and retain host ELF debug symbols without placing that debug information in target flash.
++
++```powershell
++cmake --preset RTTLean
++cmake --build --preset RTTLean --parallel 8
++python ../wireless-debug/scripts/robot-rtt-stress.py --profile RTTLean --frequency 120000000 --batch-ms 1 --frames-per-batch 16 --only-size 64 --phase-ms 15000 --output ../wireless-debug/evidence/lean512.json
++```
++
++The requested clock is a software timing limit, not a measured SWCLK frequency. A very high request removes inserted delay. GPIO and protocol execution still determine the actual signal frequency.
++
++The benchmark defaults to constant 1 ms RTT polling. For a manual GDB session, `monitor rtt poll 1 1 100` selects the same schedule. An adaptive idle interval such as 16 ms can exceed a small ring's available buffering time. Constant polling costs additional probe work and does not guarantee loss-free operation above the target ring's burst tolerance or the link's capacity. Each evidence file records its actual polling settings.
++
++Lean mode sends 64-byte RFL1 binary records, with a 12-byte magic/run/sequence header, twelve 32-bit referee values/counters and a 4-byte CRC. The values are robot-status, power and game receive counters, robot ID, HP, power limit, buffer energy, chassis voltage/current/power bits, remaining energy and stage time. These are actual referee snapshots, not generated padding. Repeated snapshots do not imply new referee input at the snapshot rate.
++
++For the stress integrity check, the F407 CRC peripheral starts at 0xffffffff and processes the first fifteen 32-bit words using its default non-reflected polynomial 0x04c11db7. The checksum is stored little-endian. The standalone bench owns that peripheral. Production integration must arbitrate a shared CRC peripheral or choose an appropriate checksum policy.
++
++Before constructing a record, the producer checks RTT capacity. Full buffers skip the snapshot/CRC work and count the rejected offer. A configurable number of offers per tick deliberately saturates the reader. Accepted-record counts remain separate from all offered records. `--frames-per-batch` and `--batch-ms` also allow an operating-point test at a lower, fixed rate. `--pause-seconds` deliberately pauses PC reads to test network backpressure.
++
++With a 512-byte ring, retained SEGGER state and its unused small console buffers use 128 RAM bytes. Ring plus RTT state plus the 64-byte record therefore use 704 bytes. A 256-byte ring uses 448 bytes, and a 1 KiB ring uses 1216 bytes. The benchmark adds its own counters and a 256-word task stack allocated from the existing FreeRTOS heap. A production emitter should reuse an existing telemetry task rather than add this test task. `target-rtt-footprint.py` reports retained SEGGER flash/RAM sections from the linker map, excluding shared library code and benchmark machinery.
++
++The target records DWT cycles spent inside producer attempts and task stack high-water space. Producer elapsed time includes interrupt/preemption delays and is an upper estimate of that measured work, not a full application CPU or SWD bus-contention profile. The standalone firmware does not exercise a loaded robot control application.

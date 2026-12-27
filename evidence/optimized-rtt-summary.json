@@ -1,0 +1,207 @@
+{
+  "probe_version": "dfa618d-wd-rtt4-perf",
+  "flashed_firmware_sha256": "715b00d5f6f58a26451fff4f6fe6a932638f98727d4b13bf2dcc197e603c0c8c",
+  "rebuilt_firmware_sha256": "715b00d5f6f58a26451fff4f6fe6a932638f98727d4b13bf2dcc197e603c0c8c",
+  "flashed_matches_rebuild": true,
+  "probe_cpu_mhz": 240,
+  "freertos_tick_hz": 1000,
+  "esp32_staging_bytes": 65536,
+  "rtt_polling_task": "Shared serialized GDB/SWD task, no explicit core affinity",
+  "tcp_sender_task": "Separate task, no explicit core affinity",
+  "raw_rtt_tcp_port": 19021,
+  "tcp_nodelay": true,
+  "explicit_wifi_ps_none": false,
+  "wifi_mode": "AP",
+  "uart_921600_8n1_byte_capacity": 92160,
+  "repository_heads": {
+    "wireless-debug": "28c428535650d5fc37056d7d767166d65b7c2e6f",
+    "robot_firmware": "65ce14ec16f90c415335a2d7d0ea9d67d77b3261"
+  },
+  "vendor_manifest_sha256": "72c778aa941640706f753cfdf86c96485b929d70339e200f6781ba2ee9acc15a",
+  "source_sha256": {
+    "firmware/blackmagic/platformio.ini": "1bb3fac551a030fde69c9d1cb5f61eda364a34602ed9a4b5f3723868b0d4a07c",
+    "firmware/blackmagic/sdkconfig.defaults": "fdd7017428fe6b3d66507f0641a06fd3c7085e2c2cb900280228053307a09473",
+    "firmware/blackmagic/main/CMakeLists.txt": "417816b8cfecb26f219449f55adc56594b4bc46daab2cf3b5eff8044e76a7999",
+    "firmware/blackmagic/main/Kconfig.projbuild": "5f67299a7461f307aaa3c86229d6dfff4193dccdb186f6dad5b9aeb8c2ae71ea",
+    "firmware/blackmagic/perf/wd_swd_block.inc": "d05dbb8e5a1172b0a5869cdab123b6f70ff93a68f2fbe2c0da56b9523c27f563",
+    "firmware/blackmagic/perf/wd_fast_gpio.h": "5cb9bb0e222f13ffff1a2d8719320acdd1aece6dc597adebe251615ea82da38c",
+    "firmware/blackmagic/perf/wd_rtt_read.inc": "cef4ab08b78523a0067953debc76c547309ffa1c91eace13ee26ec69fd4b973f",
+    "firmware/blackmagic/backend/rtt_if.c": "139412e4e9ba9680a329d2afc1147df15ea3d8eb319f8344e122dc9f41110a5f",
+    "firmware/blackmagic/backend/wd_byte_ring.h": "9a268f4dc0aa038cf9fef8fdc971c0f65da08243fdda7d0a218de40a840b77a5",
+    "scripts/prepare-blackmagic.py": "1b40b78e46350c9b10b03fc808c8107808303108662b3202c5a1ab4d2acb6007",
+    "scripts/robot-rtt-stress.py": "22d5be72bb4e2568d1d8754d3a558928e15186e03b65d33953cd35d17bf29db8",
+    "host/wireless_debug/robot_stress.py": "e707dd5afb638aea8a72e7591f1aa47c44e04932b43515120e2bce7a9ce3ce4b"
+  },
+  "profiles": {
+    "RTTLean256": {
+      "ring_bytes": 256,
+      "elf_sha256": "73863c1a5e66e216316017f179fdd144960c8cdb67ff87227dbf4a33ad063c3d",
+      "segger_retained_flash_bytes": 553,
+      "segger_static_ram_bytes": 128,
+      "excludes": "Target ring, record storage, producer, benchmark counters/task, shared C library and alignment gaps",
+      "stream_ram_bytes": 448
+    },
+    "RTTLean": {
+      "ring_bytes": 512,
+      "elf_sha256": "77272027afbd287f7887f9a382f8d8776672d465c8b8b98ba1dc8003b01eb4ff",
+      "segger_retained_flash_bytes": 553,
+      "segger_static_ram_bytes": 128,
+      "excludes": "Target ring, record storage, producer, benchmark counters/task, shared C library and alignment gaps",
+      "stream_ram_bytes": 704
+    },
+    "RTTLean1K": {
+      "ring_bytes": 1024,
+      "elf_sha256": "d7aa5da6d327517ef34a2133045b92728f0e711d5fd463060cdca3254268e3fc",
+      "segger_retained_flash_bytes": 553,
+      "segger_static_ram_bytes": 128,
+      "excludes": "Target ring, record storage, producer, benchmark counters/task, shared C library and alignment gaps",
+      "stream_ram_bytes": 1216
+    }
+  },
+  "results": [
+    {
+      "evidence": "optimized-v4-lean256-maxclock.json",
+      "phase_ms": 15000,
+      "offered_records": 240000,
+      "accepted_received_records": 19909,
+      "target_rejections": 220091,
+      "bytes": 1274176,
+      "record_KiB_s": 82.9486367575495,
+      "value_KiB_s": 62.211477568162124,
+      "producer_elapsed_percent": 1.0875221428571427,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean512-maxclock.json",
+      "phase_ms": 15000,
+      "offered_records": 240000,
+      "accepted_received_records": 33418,
+      "target_rejections": 206582,
+      "bytes": 2138752,
+      "record_KiB_s": 139.38104771437753,
+      "value_KiB_s": 104.53578578578315,
+      "producer_elapsed_percent": 1.4810424206349206,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean1k-60s.json",
+      "phase_ms": 60000,
+      "offered_records": 960000,
+      "accepted_received_records": 187486,
+      "target_rejections": 772514,
+      "bytes": 11999104,
+      "record_KiB_s": 195.34349681592184,
+      "value_KiB_s": 146.50762261194137,
+      "producer_elapsed_percent": 1.8681930158730158,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-large-ring-maxclock.json",
+      "phase_ms": 15000,
+      "offered_records": 750,
+      "accepted_received_records": 505,
+      "target_rejections": 245,
+      "bytes": 4136960,
+      "record_KiB_s": 268.4207029432783,
+      "value_KiB_s": null,
+      "producer_elapsed_percent": null,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean1k-112000Bps-poll1-60s.json",
+      "phase_ms": 60000,
+      "offered_records": 105000,
+      "accepted_received_records": 105000,
+      "target_rejections": 0,
+      "bytes": 6720000,
+      "record_KiB_s": 109.36770881941204,
+      "value_KiB_s": 82.02578161455904,
+      "producer_elapsed_percent": 0.8414647718253969,
+      "polling_ms": [
+        1,
+        1
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean1k-128000Bps-poll1-60s.json",
+      "phase_ms": 60000,
+      "offered_records": 120000,
+      "accepted_received_records": 119957,
+      "target_rejections": 43,
+      "bytes": 7677248,
+      "record_KiB_s": 124.95312578123698,
+      "value_KiB_s": 93.71484433592774,
+      "producer_elapsed_percent": 1.0075184623015871,
+      "polling_ms": [
+        1,
+        1
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean512-96000Bps-poll1-60s.json",
+      "phase_ms": 60000,
+      "offered_records": 90000,
+      "accepted_received_records": 87586,
+      "target_rejections": 2414,
+      "bytes": 5605504,
+      "record_KiB_s": 91.20957395404723,
+      "value_KiB_s": 68.40718046553542,
+      "producer_elapsed_percent": 0.7228194146825396,
+      "polling_ms": [
+        1,
+        1
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean1k-pause-buffered.json",
+      "phase_ms": 20000,
+      "offered_records": 10000,
+      "accepted_received_records": 10000,
+      "target_rejections": 0,
+      "bytes": 640000,
+      "record_KiB_s": 31.246875312468756,
+      "value_KiB_s": 23.435156484351566,
+      "producer_elapsed_percent": 0.26838943452380953,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    },
+    {
+      "evidence": "optimized-v4-lean1k-pause-backpressure.json",
+      "phase_ms": 20000,
+      "offered_records": 30000,
+      "accepted_received_records": 28199,
+      "target_rejections": 1801,
+      "bytes": 1804736,
+      "record_KiB_s": 88.11306369363064,
+      "value_KiB_s": 66.08479777022298,
+      "producer_elapsed_percent": 0.6982753273809523,
+      "polling_ms": [
+        1,
+        16
+      ],
+      "integrity_passed": true
+    }
+  ]
+}

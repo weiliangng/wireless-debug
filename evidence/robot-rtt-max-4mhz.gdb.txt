@@ -1,0 +1,26 @@
+Debug iface frequency set to 4000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x0800c872 in prvCheckTasksWaitingTermination () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3650
+3650			while( uxDeletedTasksWaitingCleanUp > ( UBaseType_t ) 0U )
+
+Program stopped.
+Reset_Handler () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x800e1a0: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x80125a4: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c, line 36.
+
+Breakpoint 2, wd_rtt_complete () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c:36
+36	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+RTT enabled, control block found, ident: off
+Using non halting I/O, channels: 1
+Using range [20017ee8:20017f68)
+Polling at 8ms to 64ms intervals, 100 errors allowed
+[Inferior 1 (Remote target) detached]

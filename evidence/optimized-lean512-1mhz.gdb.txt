@@ -1,0 +1,32 @@
+Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-rtt2-perf), Hardware Version 0
+Copyright (C) 2010-2025 Black Magic Debug Project
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+RTT_TRANSPORT capacity=65536 used=0 high=448 rejected=0 queued=138432 sent=138432 connections=2 stalls=0 connected=1 free_heap=119744 min_heap=107916 cpu_mhz=240 tick_hz=1000
+Debug iface frequency set to 1000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x08006344 in prvIdleTask ()
+
+Program stopped.
+Reset_Handler () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x8007994: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x800a1ec: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_lean.c, line 25.
+
+Breakpoint 2, wd_rtt_complete () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_lean.c:25
+25	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+RTT enabled, control block found, ident: off
+Using non halting I/O, channels: 1
+Using range [2000e140:2000e1c0)
+Polling at 1ms to 16ms intervals, 100 errors allowed
+RTT_TRANSPORT capacity=65536 used=0 high=448 rejected=0 queued=277312 sent=277312 connections=2 stalls=0 connected=1 free_heap=118784 min_heap=107916 cpu_mhz=240 tick_hz=1000
+PRODUCER_CYCLES=29544789 STACK_FREE_WORDS=215
+[Inferior 1 (Remote target) detached]

@@ -1,0 +1,17 @@
+{
+  "base_commit": "65ce14ec16f90c415335a2d7d0ea9d67d77b3261",
+  "patch_sha256": "18bd12796cd59e3e339cc3ced58119a3206c8a7a1ac8d5ce23ed21309a42fd7b",
+  "files": {
+    ".gitignore": "08827a63495e7660c674137ac86911393281bd0379209b6bef30dd8602011ef7",
+    "CMakeLists.txt": "33a1132de0d95715bfe5c53336a209ff747f055b3538e8f7fc84d19b10ca2365",
+    "CMakePresets.json": "4f1c29f85b6a76ad50dd0d6a1f8244869ab0b8e9cd94f439290ef678e24a057a",
+    "Core/Tasks/Src/master_task.c": "b4c5f2e7be226ad409797e5332fc6eb006fa4887f1c6ecfbd0f8ccfd892bf84f",
+    "Core/Src/freertos.c": "6b23f2ebadcf2e2ed9a1bf46130f5a0324a6e95fe4f5130be6aeede7079a8736",
+    "Core/Bench/SEGGER_RTT_Conf.h": "a4566b5eb2b5c4dd6021e1d70cdcb643ca7bee83c31d317aa5f0657fc44b5632",
+    "Core/Bench/STM32F407IGHX_RTT.ld": "5e719abc008f80f6f0740752ecec3d077d2a2121eeed7d19471fe97b3f00fccd",
+    "Core/Bench/wireless_rtt_stress.c": "7274adf69ee15aaae632470d59a74a073eecb10fa9508563458bcb1782a307ca",
+    "Core/Bench/wireless_rtt_lean.c": "2a27c5ae86ba6943b6ed2a27a9ae8f1bb5fbf8ccc4277700ae92b892b08526cf",
+    "docs/WIRELESS_RTT_BENCH.md": "f579e2d03ff1b994fe83b06f22aa9153cf26338158b91fe6de6f02c661331d42"
+  },
+  "apply": "From the robot_firmware base commit, git apply path/to/wireless-debug/integration/robot-firmware-rtt.patch"
+}

@@ -1,0 +1,29 @@
+Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-rtt2-perf), Hardware Version 0
+Copyright (C) 2010-2025 Black Magic Debug Project
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+RTT_TRANSPORT capacity=65536 used=0 high=4800 rejected=0 queued=9600 sent=9600 connections=3 stalls=0 connected=1
+Debug iface frequency set to 1000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x0800c880 in __s2b ()
+Loading section .isr_vector, size 0x188 lma 0x8000000
+Loading section .text, size 0xecf4 lma 0x8000190
+Loading section .rodata, size 0x9ac lma 0x800ee88
+Loading section .ARM, size 0x8 lma 0x800f834
+Loading section .init_array, size 0x4 lma 0x800f83c
+Loading section .fini_array, size 0x4 lma 0x800f840
+Loading section .data, size 0x1f0 lma 0x800f844
+Start address 0x08008e20, load size 64040
+Transfer rate: 10 KB/sec, 901 bytes/write.
+
+Program stopped.
+0x08008e20 in Reset_Handler ()
+Breakpoint 1 at 0x8007996
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, 0x08007996 in main ()
+C:\Users\ngwei\AppData\Local\Temp\robot-rtt-h6j2w71b\run.gdb:15: Error in sourced command file:
+'wd_rtt_phase_ms' has unknown type; cast it to its declared type

@@ -1,0 +1,35 @@
+Debug iface frequency set to 1000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x0800c792 in prvIdleTask (pvParameters=0x0) at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3432
+3432				if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) 1 )
+Loading section .isr_vector, size 0x188 lma 0x8000000
+Loading section .text, size 0x173ac lma 0x8000190
+Loading section .rodata, size 0xa0c lma 0x8017540
+Loading section .ARM, size 0x8 lma 0x8017f4c
+Loading section .init_array, size 0x4 lma 0x8017f54
+Loading section .fini_array, size 0x4 lma 0x8017f58
+Loading section .data, size 0x1ec lma 0x8017f5c
+Start address 0x080100ec, load size 98620
+Transfer rate: 6 KB/sec, 921 bytes/write.
+
+Program stopped.
+Reset_Handler () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x800e1a0: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x80125a4: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c, line 36.
+
+Breakpoint 2, wd_rtt_complete () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c:36
+36	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+RTT enabled, control block found, ident: off
+Using non halting I/O, channels: 1
+Using range [20017ee8:20017f68)
+Polling at 8ms to 64ms intervals, 100 errors allowed
+[Inferior 1 (Remote target) detached]

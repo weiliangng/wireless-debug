@@ -1,0 +1,22 @@
+Debug iface frequency set to 100000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+prvIdleTask (pvParameters=0x0) at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3432
+3432				if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) 1 )
+
+Program stopped.
+Reset_Handler () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x800e1a0: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x80125a4: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c, line 35.
+
+Breakpoint 2, wd_rtt_complete () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c:35
+35	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+[Inferior 1 (Remote target) detached]

@@ -1,6 +1,7 @@
 param(
     [string]$CoreDirectory = (Join-Path $HOME '.platformio'),
     [string]$Python = '',
+    [ValidateRange(1,64)][int]$Jobs = 4,
     [switch]$Clean
 )
 $ErrorActionPreference='Stop'
@@ -29,7 +30,7 @@ try {
         & $Python -m platformio run -d $project -t clean
         if($LASTEXITCODE -ne 0){throw 'Offline clean failed'}
     }
-    & $Python -m platformio run -d $project
+    & $Python -m platformio run -d $project -j $Jobs
     if($LASTEXITCODE -ne 0){throw 'Offline firmware build failed'}
     & $Python -m unittest discover -s (Join-Path $repo 'tests') -v
     if($LASTEXITCODE -ne 0){throw 'Offline host tests failed'}

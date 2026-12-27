@@ -1,0 +1,14 @@
+{
+  "elf_sha256": "76b23d6d275bcd86bca0b7d18d8ad5f394145e8ed632ebfe41f087b5cf4d57c8",
+  "elf_bytes": 2388228,
+  "robot_base_commit": "65ce14ec16f90c415335a2d7d0ea9d67d77b3261",
+  "source_files": {
+    "CMakeLists.txt": "44547fb9151db6b1ed4307234f71513a8c5fe8922801b24aa33feef2b08ea66d",
+    "CMakePresets.json": "8f6a7c1c33e5ef769e8f53e08479378f799e97ebf6a0064daa09e0bf072c25fd",
+    "Core/Src/freertos.c": "6b23f2ebadcf2e2ed9a1bf46130f5a0324a6e95fe4f5130be6aeede7079a8736",
+    "Core/Tasks/Src/master_task.c": "3e75a660013db1f7c73d05d3098db2f245ef1ed42e9bfec2168ed05f6cef5e6a",
+    "Core/Bench/wireless_rtt_stress.c": "c14eeed11e9a40dec283d418e96d4153c9578faf07cc803782a16a1962ef3b37",
+    "Core/Bench/SEGGER_RTT_Conf.h": "f0c47fb80407889cfae6ad3df34ddab7c78aa30a69247fcd54c3ad2bf410e914",
+    "Core/Bench/STM32F407IGHX_RTT.ld": "5e719abc008f80f6f0740752ecec3d077d2a2121eeed7d19471fe97b3f00fccd"
+  }
+}

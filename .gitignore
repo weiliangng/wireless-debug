@@ -3,6 +3,7 @@
 .pioenvs/
 .piolibdeps/
 build/
+wd-generated/
 dist/
 sdkconfig
 sdkconfig.old

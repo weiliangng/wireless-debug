@@ -1,0 +1,41 @@
+Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-rtt3-perf), Hardware Version 0
+Copyright (C) 2010-2025 Black Magic Debug Project
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+RTT_TRANSPORT capacity=65536 used=0 high=63712 rejected=0 queued=12549440 sent=12549440 connections=4 stalls=4032 connected=1 free_heap=119424 min_heap=85932 cpu_mhz=240 tick_hz=1000
+Debug iface frequency set to 120000000Hz
+Target voltage: Unknown
+Available Targets:
+No. Att Driver
+ 1      STM32F40x M4
+0x0800633e in SPI_WaitFlagStateUntilTimeout (hspi=0x200002a0 <pxReadyTasksLists+72>, Flag=4294967295, State=(unknown: 0x20), Timeout=0, Tickstart=536871624) at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.c:3525
+3525	                                                     || (hspi->Init.Direction == SPI_DIRECTION_2LINES_RXONLY)))
+Loading section .isr_vector, size 0x188 lma 0x8000000
+Loading section .text, size 0x173dc lma 0x8000190
+Loading section .rodata, size 0xa0c lma 0x8017570
+Loading section .ARM, size 0x8 lma 0x8017f7c
+Loading section .init_array, size 0x4 lma 0x8017f84
+Loading section .fini_array, size 0x4 lma 0x8017f88
+Loading section .data, size 0x1f0 lma 0x8017f8c
+Start address 0x080100ec, load size 98672
+Transfer rate: 12 KB/sec, 922 bytes/write.
+
+Program stopped.
+Reset_Handler () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Startup\startup_stm32f407ighx.s:63
+63	 	Reset_Handler:    ldr   sp, =_estack     /* set stack pointer */
+Breakpoint 1 at 0x800e1a0: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c, line 88.
+Note: automatically using hardware breakpoints for read-only addresses.
+
+Breakpoint 1, main () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Src/main.c:88
+88	  HAL_Init();
+Breakpoint 2 at 0x80125a4: file C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c, line 37.
+
+Breakpoint 2, wd_rtt_complete () at C:/Users/ngwei/OneDrive/Documents/GitHub/robot_firmware/Core/Bench/wireless_rtt_stress.c:37
+37	__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
+PENDING=0 CLOCK=168000000
+RTT enabled, control block found, ident: off
+Using non halting I/O, channels: 1
+Using range [20017ee8:20017f68)
+Polling at 1ms to 16ms intervals, 100 errors allowed
+RTT_TRANSPORT capacity=65536 used=0 high=63712 rejected=0 queued=15793472 sent=15793472 connections=4 stalls=7114 connected=1 free_heap=118672 min_heap=85932 cpu_mhz=240 tick_hz=1000
+[Inferior 1 (Remote target) detached]

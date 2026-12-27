@@ -91,18 +91,34 @@ def main():
         # Verify GDB remains responsive after real RTT polling and TCP transfer.
         replies['after']=rsp.monitor('rtt status')
         assert replies['after'][0]=='OK'
-        # With the RTT viewer gone the target-facing path must continue draining.
+        # Without a viewer, retain records in the ESP32 staging buffer.
         time.sleep(.2)
         replies['without_viewer']=rsp.monitor('rtt_selftest')
         assert replies['without_viewer'][0]=='OK'
         assert 'found=1 written=20 drained=1' in replies['without_viewer'][1]
         drops=re.search(r'transport_drops=(\d+)',replies['without_viewer'][1])
-        assert drops and int(drops.group(1))>0,replies['without_viewer']
+        assert drops and int(drops.group(1))==0,replies['without_viewer']
+        replies['buffered']=rsp.monitor('rtt_transport')
+        assert replies['buffered'][0]=='OK'
+        retained=socket.socket();retained.settimeout(10)
+        retained.setsockopt(socket.IPPROTO_IP,31,socket.htonl(index));retained.bind((ip,0))
+        retained.connect((a.host,19021))
+        raw=b''
+        while raw.count(b'\n')<20:
+            block=retained.recv(8192)
+            if not block:raise RuntimeError('RTT closed while draining retained records')
+            raw+=block
+        retained.close()
+        expected=(ROOT/'fixtures'/'synthetic-t4.csv').read_text().strip().encode()
+        assert raw.splitlines()==[expected]*20
+        replies['drained']=rsp.monitor('rtt_transport')
+        assert replies['drained'][0]=='OK'
+        assert re.search(r'\bused=0\b',replies['drained'][1])
         replies['gdb_after_disconnect']=rsp.monitor('version')
         assert replies['gdb_after_disconnect'][0]=='OK'
         result=dict(interface=a.interface,interface_index=index,source_ip=ip,
                     path='SEGGER RTT -> BMD poll_rtt over local memory -> RTT TCP -> W1 -> production parser',
-                    external_swd_tested=False,validated_frames=len(frames),gdb=replies,adapter=stats)
+                    external_swd_tested=False,validated_frames=len(frames),retained_frames=20,gdb=replies,adapter=stats)
     finally:gdb.close()
     text=json.dumps(result,indent=2)
     if a.output:a.output.write_text(text+'\n')
