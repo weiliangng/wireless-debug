@@ -120,6 +120,8 @@ provide `arm-none-eabi-gcc`, GDB, CMake and Ninja. Install the extensions:
 code --install-extension marus25.cortex-debug
 code --install-extension ms-vscode.cmake-tools
 code --install-extension ms-vscode.cpptools
+code --install-extension mcu-debug.rtos-views
+code --install-extension mcu-debug.memory-view
 ```
 
 The tested Cortex-Debug version is **1.12.1**. For an existing robot_firmware
@@ -160,8 +162,9 @@ VS Code when its task environment cannot locate Windows utilities on PATH.
 Both reset/restart overrides use `starti`, because this port's generic
 `monitor reset` cannot drive NRST. The default OpenOCD `monitor reset halt` and
 `monitor halt` startup commands are replaced. SWO, automatic RTT decoding and
-extra live-watch GDB connections are disabled. FreeRTOS task enumeration is not
-implemented; ordinary current-context stack inspection is supported.
+extra live-watch GDB connections are disabled. The probe exposes the core as a
+single GDB thread. The host-side RTOS Views extension can decode FreeRTOS task
+lists from target RAM and ELF symbols, as shown below.
 
 ### Basic debug panels and watches
 
@@ -189,6 +192,40 @@ The local diagnostic report is `.vscode/wireless-debug-panels-status.json`.
 These are ordinary paused GDB watches. Empty Cortex Live Watch/STM32Cube panels
 are not continuous RTT viewers; reopen those views separately for another probe
 workflow if needed.
+
+### Reproduce the final VS Code layout
+
+1. Start **Wireless: flash + debug robot (Debug)** with F5, or use the matching-ELF
+   attach profile for firmware already on the board.
+2. On the standalone bench, continue past `main` long enough for FreeRTOS and the
+   application tasks to initialize, then click **Pause** in the debug toolbar.
+   Before scheduler startup, task lists and application counters may be empty.
+3. Press Ctrl+Shift+P and run **Wireless Debug: Set Up Basic Panels and Watches**.
+   This restores the basic panels and saves the twelve watches described above.
+   Expand `ref_robot_data`, `ref_power_data` and `ref_game_state` in Watch to
+   inspect individual fields. Variables also exposes globals and frame locals.
+4. Run **RTOS Views: Toggle RTOS Panel** from Ctrl+Shift+P. Select the **xRTOS**
+   tab in the bottom panel (some versions label it **RTOS**). With the target
+   paused and the matching debug ELF loaded, the extension detects FreeRTOS and
+   displays its task table. The screenshot used RTOS Views **0.0.18** with its
+   default `mcu-debug.rtos-views.showRTOS` setting enabled.
+5. Keep **Variables**, **Watch** and **Call Stack** on the left, source code in
+   the center, and **xRTOS** below the source. **Debug Console** shows GDB/flash
+   output; **MEMORY** is available for memory inspection. Expand or resize the
+   panels as needed; VS Code saves this workspace layout.
+6. Use F9 for a breakpoint, F10 to step over, F11 to step into, Shift+F11 to step
+   out and F5 to continue. Pause again to refresh the ordinary variable and RTOS
+   views. For continuous telemetry while the MCU runs, use the RTT data path.
+
+![Final VS Code wireless debugging setup with Variables, Watch, Call Stack, source-level debugging and the FreeRTOS task table](docs/images/vscode-final-debug-setup.png)
+
+The supplied screenshot shows the real F407 session paused in the FreeRTOS idle
+task, a **168 MHz** clock, **13 tasks**, **25,944 bytes** of free RTOS heap and
+referee receive counters. The task table's **RUNNING** label identifies the task
+that was active when the CPU halted; the debugger is still paused. Fields shown
+as `???` are unavailable in this view/build and are not measured stack sizes or
+runtime percentages. This host-decoded table is separate from native GDB thread
+enumeration and does not require adding a target-side debug agent.
 
 ## 5. Command-line debugging
 
