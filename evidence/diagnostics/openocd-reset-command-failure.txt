@@ -1,0 +1,22 @@
+Extracted output after the reset request in the original DAP trial.
+
+32-interpreter-exec console "monitor reset halt"
+-> @"You are now detached from the previous target.\n"
+You are now detached from the previous target.
+-> 32^done
+33-break-insert -t --function main
+-> 33^done,bkpt={number="3",type="breakpoint",disp="del",enabled="y",addr="0x08011804",func="main",file="<ROBOT_FIRMWARE>/Core/Src/main.c",fullname="<ROBOT_FIRMWARE>\\Core\\Src\\main.c",line="79",thread-groups=["i1"],times="0",original-location="-function main"}
+34-exec-continue --all
+-> 34^running
+-> *running,thread-id="all"
+mi2.status = running
+-> &"Warning:\n"
+Warning:
+-> &"Cannot insert hardware breakpoint 3:Remote failure reply: FF.\n"
+Cannot insert hardware breakpoint 3:Remote failure reply: FF.
+-> &"\n"
+
+-> 34^error,msg="Command aborted."
+GDB Error? continue command is reported as error after initially succeeding. token '34'
+Error: A serious error occurred with gdb, unable to continue or interrupt We may not be able to recover from this point. You can try continuing or ending session. Must address root cause though
+Command aborted.

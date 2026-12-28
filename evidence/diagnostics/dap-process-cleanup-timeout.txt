@@ -1,0 +1,30 @@
+Captured tool output; workstation directory prefixes normalized.
+Source: wd-v0.1.0-dap-launch.txt
+
+LAUNCH STOP [{"id": 4096, "source": {"name": "<ROBOT_FIRMWARE>/Core/Src/main.c", "path": "<ROBOT_FIRMWARE>\\Core\\Src\\main.c", "sourceReference": 0}, "line": 88, "column": 0, "name": "main@0x08011808", "instructionPointerReference": "0x08011808"}]
+CPUID 0x410fc241
+BREAKPOINT {"breakpoints": [{"line": 95, "id": 2, "instructionReference": "0x0801180c", "verified": true}]}
+BREAKPOINT HIT main@0x0801180c 95
+STEP main@0x08011810 102
+CLOCK {"result": "168000000", "type": "uint32_t", "presentationHint": {}, "variablesReference": 0}
+RESET STOP main@0x08011808 88
+WIRELESS CORTEX-DEBUG FLASH / VERIFY / BREAKPOINT / STEP / WATCH / RESET PASSED
+Traceback (most recent call last):
+  File "<USERPROFILE>\OneDrive\Documents\ChatGPT\rm\tmp\test-vscode-wireless-dap.py", line 131, in <module>
+    proc.wait(timeout=15)
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['node', '<USERPROFILE>\\.vscode\\extensions\\marus25.cortex-debug-1.12.1\\dist\\debugadapter.js']' timed out after 15 seconds
+DAP LOG <USERPROFILE>\OneDrive\Documents\ChatGPT\rm\tmp\vscode-wireless-launch.log
+Traceback (most recent call last):
+  File "<USERPROFILE>\OneDrive\Documents\ChatGPT\rm\tmp\test-vscode-wireless-dap.py", line 131, in <module>
+    proc.wait(timeout=15)
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['node', '<USERPROFILE>\\.vscode\\extensions\\marus25.cortex-debug-1.12.1\\dist\\debugadapter.js']' timed out after 15 seconds

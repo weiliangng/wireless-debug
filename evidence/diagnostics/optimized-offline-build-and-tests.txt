@@ -1,0 +1,65 @@
+Captured tool output; workstation directory prefixes normalized.
+Source: wd-perf-build-final.log
+
+Processing blackmagic-esp32 (platform: espressif32@6.13.0; board: esp32dev; framework: espidf)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (6.13.0) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES:
+ - framework-espidf @ 3.50503.0 (5.5.3)
+ - tool-cmake @ 3.30.2
+ - tool-esp-rom-elfs @ 0.0.1+20241011
+ - tool-esptoolpy @ 2.41100.0 (4.11.0)
+ - tool-idf @ 1.0.1
+ - tool-mconf @ 1.4060000.20190628 (406.0.0)
+ - tool-ninja @ 1.9.0
+ - tool-riscv32-esp-elf-gdb @ 11.2.0+20220823
+ - tool-xtensa-esp-elf-gdb @ 11.2.0+20230208
+ - toolchain-esp32ulp @ 1.23800.240113 (2.38.0)
+ - toolchain-xtensa-esp-elf @ 14.2.0+20251107
+Reading CMake configuration...
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 0 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Compiling .pio\build\blackmagic-esp32\backend\rtt_if.c.o
+Linking .pio\build\blackmagic-esp32\firmware.elf
+Retrieving maximum program size .pio\build\blackmagic-esp32\firmware.elf
+Checking size .pio\build\blackmagic-esp32\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [===       ]  34.2% (used 112108 bytes from 327680 bytes)
+Flash: [======    ]  62.9% (used 966547 bytes from 1536000 bytes)
+Building .pio\build\blackmagic-esp32\firmware.bin
+esptool.py v4.11.0
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+========================= [SUCCESS] Took 68.37 seconds =========================
+test_dashboard_snapshot_integrity (test_offline_sources.OfflineSources.test_dashboard_snapshot_integrity) ... ok
+test_offline_guard_blocks_external_connection (test_offline_sources.OfflineSources.test_offline_guard_blocks_external_connection) ... ok
+test_vendored_source_integrity (test_offline_sources.OfflineSources.test_vendored_source_integrity) ... ok
+test_native_pipeline_and_buffer (test_perf_native.PerformanceCode.test_native_pipeline_and_buffer) ... ok
+test_overlay_generation_keeps_vendor_sources (test_perf_native.PerformanceCode.test_overlay_generation_keeps_vendor_sources) ... ok
+test_bounds_and_backpressure (test_pipeline.Tests.test_bounds_and_backpressure) ... ok
+test_dashboard (test_pipeline.Tests.test_dashboard) ... ok
+test_filter (test_pipeline.Tests.test_filter) ... ok
+test_fragment_and_crlf (test_pipeline.Tests.test_fragment_and_crlf) ... ok
+test_invalid_metadata (test_pipeline.Tests.test_invalid_metadata) ... ok
+test_oversize_recovers (test_pipeline.Tests.test_oversize_recovers) ... ok
+test_real_tcp_reconnect (test_pipeline.Tests.test_real_tcp_reconnect) ... ok
+test_source_reset_discards_partial (test_pipeline.Tests.test_source_reset_discards_partial) ... ok
+test_corruption_and_resync (test_robot_stress.StressParserTests.test_corruption_and_resync) ... ok
+test_fragmentation_and_referee_values (test_robot_stress.StressParserTests.test_fragmentation_and_referee_values) ... ok
+test_largest_frame (test_robot_stress.StressParserTests.test_largest_frame) ... ok
+test_lean_hardware_crc_and_mixed_fragmentation (test_robot_stress.StressParserTests.test_lean_hardware_crc_and_mixed_fragmentation) ... ok
+test_oversized_header_bounded (test_robot_stress.StressParserTests.test_oversized_header_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 5.325s
+
+OK

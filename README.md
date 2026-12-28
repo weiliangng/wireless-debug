@@ -10,6 +10,33 @@ It includes the complete image, application image, probe ELF, flasher, checksums
 build/source manifest and third-party notices. The following guide covers a
 fresh board through VS Code flashing and source debugging.
 
+## Hardware required
+
+| Item | Quantity | Requirement / tested hardware |
+|---|---:|---|
+| ESP32 development board | 1 | Classic ESP32-WROOM / `esp32dev`, at least **4 MB SPI flash**, USB serial and accessible GPIO13/GPIO14/GND. Tested: ESP32-D0WD-V3 rev 3.1 with CP210x USB serial. |
+| SWD target board | 1 | Powered **3.3 V logic** target supported by Black Magic, with SWDIO/SWCLK/GND accessible. All physical transfer measurements here used an STM32F407 DevC at 168 MHz, with 1 MiB flash, 128 KiB main SRAM and 64 KiB CCM. Other targets are not validated by these results. |
+| Windows PC | 1 | Runs the supplied PowerShell Wi-Fi tasks, VS Code, CMake and GNU Arm GDB; space for the separately installed/cached SDK and toolchains. |
+| Dedicated USB Wi-Fi adapter | 1 for the tested setup | Must support the ESP32's **2.4 GHz** AP. Tested: Realtek **8811CU**, Windows alias `Wi-Fi 5`. The internal Qualcomm Wi-Fi remained connected to home internet. |
+| ESP32 USB data cable | 1 | Correct connector for the board; data-capable for programming, also supplies probe power. |
+| Target power cable/supply | 1 | Tested DevC was independently powered through USB. Supply the board through its normal power connector. |
+| Short SWD jumper wires | 3 | D14/GPIO14 → SWDIO, D13/GPIO13 → SWCLK, GND → GND. Around 10 cm is a useful starting length. |
+| Soldering iron, solder and headers/wire | As needed | Required for unsoldered pads/headers; existing fitted headers can use suitable jumpers. |
+
+For this dual-adapter bench, plan for **three USB connections** if the PC powers
+both boards and hosts the USB Wi-Fi adapter. A suitable powered hub or separate
+board power supplies can reduce the PC port requirement. The dedicated USB
+adapter is what lets the probe AP and normal internal-Wi-Fi internet coexist;
+a single Wi-Fi interface can still join the AP for isolated offline debugging.
+
+A multimeter for continuity/short checks is useful. A logic analyzer or scope is
+optional if measuring actual SWCLK; no such wire-clock measurement was recorded
+in these experiments. Fresh referee traffic requires a suitable input source,
+but SWD flashing/debugging and inspection of stored variables work without one.
+The benchmark's referee sender origin was not identified. The ESP32 itself
+provides the SWD probe and Wi-Fi access point. Both boards were USB-powered with
+their 3.3 V rails separate; the three-wire signal connection is shown next.
+
 ## 1. Solder and connect SWD
 
 Use a classic **ESP32-WROOM / ESP32 DevKit (`esp32dev`), at least 4 MB flash**.
@@ -297,6 +324,97 @@ offered test encountered a long delivery stall: the target skipped 1,251 offers
 when buffers filled, and all 16,249 accepted records arrived intact. Nonblocking
 SKIP mode preserves target execution by dropping offers when capacity is
 exhausted; buffering does not guarantee loss-free operation at every offered rate.
+
+## Experiments and key performance indicators
+
+The experiment history covers the initial isolated mock, real SEGGER/BMD
+local-memory tests, physical F407 sweeps, saturated transfers, buffer-size and
+polling changes, fixed-rate soaks, deliberate PC read stalls, release regression,
+Wi-Fi recovery, offline/native tests and graphical debugger setup. The detailed
+records include failures and intermediate results, not just the final maximum.
+
+| Representative experiment | Offered / accepted / received records | Target rejections | Record / value KiB/s | Result |
+|---|---:|---:|---:|---|
+| Baseline 1 KiB every 100 ms, 60 s | 600 / 600 / 600 | 0 | 10.01 / N/R | No recorded loss |
+| Baseline bulk, 40 MHz software request, 60 s | 600 / 128 / 128 | 472 | 16.72 / N/R | Accepted data intact; offered load exceeded capacity |
+| Baseline bulk, 8 MHz software request, 15 s | 150 / 32 / 17 | 118 | Excluded / N/R | **TCP closed: 15 accepted frames missing, 640 trailing bytes** |
+| V4 1 KiB ring, saturated 64-byte records, 60 s | 960,000 / 187,486 / 187,486 | 772,514 | 195.34 / 146.51 | Peak small-target result; heavy intentional overload |
+| V4 32 KiB ring, bulk padding frames, 15 s | 750 / 505 / 505 | 245 | 268.42 / N/R | Peak bulk transfer; padding is not useful variable payload |
+| V4 fixed 112,000 B/s, 1 KiB ring, 60 s | 105,000 / 105,000 / 105,000 | 0 | 109.37 / 82.03 | Zero-rejection measured operating point; producer elapsed 0.84% |
+| V4 96,000 B/s plus 2-s PC read pause | 30,000 / 28,199 / 28,199 | 1,801 | 88.11 / 66.08 | Staging filled to 65,536 B; all accepted data retained |
+| Release 112,000 B/s, 10 s | 17,500 / 16,249 / 16,249 | 1,251 | 101.52 / 76.14 | Did not reproduce the earlier zero-rejection result |
+| Release 32,000 B/s, 5 s | 2,500 / 2,500 / 2,500 | 0 | 31.24 / 23.43 | Paced regression passed |
+
+There is no measured SWCLK value for these runs. High software frequency
+requests remove inserted delays. Record rate includes protocol overhead; value
+rate counts the twelve 32-bit values in a lean record. Bulk padding results
+cannot be described as variable-only throughput. The 921600-baud/8-N-1 UART
+reference is a **calculated 90 KiB/s byte capacity**, not a measured A/B test.
+
+Final lean target footprint was **553 B retained SEGGER flash**, **128 B of
+SEGGER state/console RAM**, plus the selected ring and **64 B** record: **448 B**,
+**704 B** or **1,216 B** stream RAM for 256/512/1024-byte rings. Benchmark
+counters, its 1 KiB task stack/TCB, producer code and shared library code are
+additional. ESP32 staging is **64 KiB**; its high-water/minimum-heap counters are
+since boot. Maximum host interarrival gaps are not one-way latency measurements.
+
+Other retained failures include initial ESP32 boot mode `0x13`, a mock sender
+that initially sent no records, an offline Windows command-length failure,
+**1 failed native test out of 17** before the final 18-check pass, the smoke
+collector's WinError 10038, missing ELF type information, wrong GDB reset/memory
+defaults, Wi-Fi/profile and VS Code task-launch errors, and initial UI/harness
+failures. The [failure ledger](docs/experiment-failures.md) records the diagnostic,
+available KPI, fix and evidence for each, including where a complete failed-run
+trace was not retained. Earlier loss-free rates are not guarantees: the release
+high-rate trial is kept alongside its worse result.
+
+<!-- EXPERIMENTS_START -->
+<!-- Generated by scripts/document-experiments.py; do not hand-edit this block. -->
+
+All **32 retained physical transfer runs**, including the collector/socket failures, are listed below. **OVERLOAD** means accepted data arrived intact but target offers were skipped; **FAIL** means the stored result includes a collector/transport/integrity error. A failed run does not qualify as a throughput maximum. N/R means not recorded.
+
+<details>
+<summary>Every retained physical transfer result, including intermediate variants and failures</summary>
+
+| Run / raw JSON | Experiment | Producer s (phases x each) | Offered | Accepted | Received | Target rejected | Record KiB/s | Value KiB/s | Outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| [R01](evidence/optimized-lean512-1mhz.json) | optimized-lean512-1mhz | 1 x 5 | 80,000 | 2,170 | 2,170 | 77,830 | 27.207 | 20.405 | OVERLOAD |
+| [R02](evidence/optimized-lean512-4mhz.json) | optimized-lean512-4mhz | 1 x 15 | 240,000 | 11,340 | 11,340 | 228,660 | 47.247 | 35.435 | OVERLOAD |
+| [R03](evidence/optimized-lean512-maxclock.json) | optimized-lean512-maxclock | 1 x 15 | 240,000 | 16,373 | 16,373 | 223,627 | 68.216 | 51.162 | OVERLOAD |
+| [R04](evidence/optimized-v2-lean1k-maxclock.json) | optimized-v2-lean1k-maxclock | 1 x 15 | 240,000 | 22,905 | 22,905 | 217,095 | 95.527 | 71.645 | OVERLOAD |
+| [R05](evidence/optimized-v3-large-ring-maxclock.json) | optimized-v3-large-ring-maxclock | 1 x 15 | 750 | 396 | 396 | 354 | 210.038 | N/R | OVERLOAD |
+| [R06](evidence/optimized-v3-lean1k-128kbps-60s.json) | optimized-v3-lean1k-128kbps-60s | 1 x 60 | 120,000 | 115,678 | 115,678 | 4,322 | 120.528 | 90.396 | OVERLOAD |
+| [R07](evidence/optimized-v3-lean1k-60s.json) | optimized-v3-lean1k-60s | 1 x 60 | 960,000 | 150,387 | 150,387 | 809,613 | 156.651 | 117.488 | OVERLOAD |
+| [R08](evidence/optimized-v3-lean256-maxclock.json) | optimized-v3-lean256-maxclock | 1 x 15 | 240,000 | 17,840 | 17,840 | 222,160 | 74.403 | 55.802 | OVERLOAD |
+| [R09](evidence/optimized-v3-lean512-96kbps-60s.json) | optimized-v3-lean512-96kbps-60s | 1 x 60 | 90,000 | 81,270 | 81,270 | 8,730 | 84.631 | 63.473 | OVERLOAD |
+| [R10](evidence/optimized-v3-lean512-maxclock.json) | optimized-v3-lean512-maxclock | 1 x 15 | 240,000 | 27,858 | 27,858 | 212,142 | 116.067 | 87.050 | OVERLOAD |
+| [R11](evidence/optimized-v4-large-ring-maxclock.json) | optimized-v4-large-ring-maxclock | 1 x 15 | 750 | 505 | 505 | 245 | 268.421 | N/R | OVERLOAD |
+| [R12](evidence/optimized-v4-lean1k-112000Bps-poll1-60s.json) | optimized-v4-lean1k-112000Bps-poll1-60s | 1 x 60 | 105,000 | 105,000 | 105,000 | 0 | 109.368 | 82.026 | CLEAN |
+| [R13](evidence/optimized-v4-lean1k-128000Bps-poll1-60s.json) | optimized-v4-lean1k-128000Bps-poll1-60s | 1 x 60 | 120,000 | 119,957 | 119,957 | 43 | 124.953 | 93.715 | OVERLOAD |
+| [R14](evidence/optimized-v4-lean1k-128kbps-60s.json) | optimized-v4-lean1k-128kbps-60s | 1 x 60 | 120,000 | 119,940 | 119,940 | 60 | 124.935 | 93.702 | OVERLOAD |
+| [R15](evidence/optimized-v4-lean1k-60s.json) | optimized-v4-lean1k-60s | 1 x 60 | 960,000 | 187,486 | 187,486 | 772,514 | 195.343 | 146.508 | OVERLOAD |
+| [R16](evidence/optimized-v4-lean1k-maxclock.json) | optimized-v4-lean1k-maxclock | 1 x 15 | 240,000 | 46,690 | 46,690 | 193,310 | 194.529 | 145.897 | OVERLOAD |
+| [R17](evidence/optimized-v4-lean1k-pause-backpressure.json) | optimized-v4-lean1k-pause-backpressure | 1 x 20 | 30,000 | 28,199 | 28,199 | 1,801 | 88.113 | 66.085 | OVERLOAD |
+| [R18](evidence/optimized-v4-lean1k-pause-buffered.json) | optimized-v4-lean1k-pause-buffered | 1 x 20 | 10,000 | 10,000 | 10,000 | 0 | 31.247 | 23.435 | CLEAN |
+| [R19](evidence/optimized-v4-lean256-maxclock.json) | optimized-v4-lean256-maxclock | 1 x 15 | 240,000 | 19,909 | 19,909 | 220,091 | 82.949 | 62.211 | OVERLOAD |
+| [R20](evidence/optimized-v4-lean512-96000Bps-60s.json) | optimized-v4-lean512-96000Bps-60s | 1 x 60 | 90,000 | 85,793 | 85,793 | 4,207 | 89.389 | 67.041 | OVERLOAD |
+| [R21](evidence/optimized-v4-lean512-96000Bps-poll1-60s.json) | optimized-v4-lean512-96000Bps-poll1-60s | 1 x 60 | 90,000 | 87,586 | 87,586 | 2,414 | 91.210 | 68.407 | OVERLOAD |
+| [R22](evidence/optimized-v4-lean512-maxclock.json) | optimized-v4-lean512-maxclock | 1 x 15 | 240,000 | 33,418 | 33,418 | 206,582 | 139.381 | 104.536 | OVERLOAD |
+| [R23](evidence/release-v0.1.0-f407-rtt-paced.json) | release-v0.1.0-f407-rtt-paced | 1 x 5 | 2,500 | 2,500 | 2,500 | 0 | 31.238 | 23.428 | CLEAN |
+| [R24](evidence/release-v0.1.0-f407-rtt.json) | release-v0.1.0-f407-rtt | 1 x 10 | 17,500 | 16,249 | 16,249 | 1,251 | 101.516 | 76.137 | OVERLOAD |
+| [R25](evidence/robot-rtt-100khz.json) | robot-rtt-100khz | 7 x 10 | 700 | 365 | 365 | 335 | 2.346 | N/R | OVERLOAD |
+| [R26](evidence/robot-rtt-1mhz.json) | robot-rtt-1mhz | 7 x 10 | 700 | 516 | 516 | 184 | 6.849 | N/R | OVERLOAD |
+| [R27](evidence/robot-rtt-max-2mhz.json) | robot-rtt-max-2mhz | 1 x 15 | 150 | 27 | 27 | 123 | 12.902 | N/R | OVERLOAD |
+| [R28](evidence/robot-rtt-max-40mhz.json) | robot-rtt-max-40mhz | 1 x 60 | 600 | 128 | 128 | 472 | 16.717 | N/R | OVERLOAD |
+| [R29](evidence/robot-rtt-max-4mhz.json) | robot-rtt-max-4mhz | 1 x 15 | 150 | 30 | 30 | 120 | 14.721 | N/R | OVERLOAD |
+| [R30](evidence/robot-rtt-max-8mhz.json) | robot-rtt-max-8mhz | 1 x 15 | 150 | 32 | 17 | 118 | excluded | N/R | FAIL |
+| [R31](evidence/robot-rtt-smoke.json) | robot-rtt-smoke | 7 x 1 | 70 | 52 | 52 | 18 | excluded | N/R | FAIL |
+| [R32](evidence/robot-rtt-soak-1kb.json) | robot-rtt-soak-1kb | 1 x 60 | 600 | 600 | 600 | 0 | 10.007 | N/R | CLEAN |
+
+</details>
+
+The [complete KPI ledger](docs/experiments.md) adds exact SWD/poll/batch settings, per-phase timing, payload rates, rejection/delivery percentages, CRC/padding/duplicate/partial/socket errors, backlog, producer cost, stack headroom, ESP32 staging/stall/heap counters, flash rates and source identities. It also includes all local-memory/mock radio, hardware, build, debugger and Wi-Fi checks. The [failure ledger](docs/experiment-failures.md) documents incomplete/setup attempts and fixes; [machine-readable results](evidence/experiments-index.json) classify every source JSON.
+<!-- EXPERIMENTS_END -->
 
 ## 7. Actual release bring-up logs
 

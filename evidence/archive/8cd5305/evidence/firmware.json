@@ -1,0 +1,12 @@
+{
+  "image": "firmware.bin",
+  "application_offset": "0x10000",
+  "sha256": "bd839d8ca31b8f1b0722e8d3b30d5f2181a3e18ca6112a9a9d50da015f6ea75b",
+  "bytes": 779824,
+  "board": "esp32dev",
+  "platform": "espressif32@7.0.1",
+  "mode": "MOCK_TRANSPORT_ONLY",
+  "build_and_upload": "passed, flash hash verified",
+  "chip": "ESP32-D0WD-V3 rev3.1",
+  "date": "2026-12-27"
+}

@@ -1,0 +1,30 @@
+Captured tool output; workstation directory prefixes normalized.
+Source: wireless-debug-offline-build.log
+
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\flash_partitions.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\esp_image_format.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_sha.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_init.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_clock_loader.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_console.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_console_loader.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\esp32\bootloader_soc.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\esp32\bootloader_esp32.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\bootloader_support\src\bootloader_panic.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\esp32\esp_efuse_table.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\esp32\esp_efuse_fields.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\esp32\esp_efuse_utility.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\src\esp_efuse_api.c.o
+Archiving .pio\build\blackmagic-esp32\esp-idf\mbedtls\mbedtls\library\libmbedx509.a
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\src\esp_efuse_fields.c.o
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\src\esp_efuse_utility.c.o
+Generating project linker script .pio\build\blackmagic-esp32\sections.ld
+Compiling .pio\build\blackmagic-esp32\bootloader\efuse\src\efuse_controller\keys\without_key_purposes\three_key_blocks\esp_efuse_api_key.c.o
+The command line is too long.
+*** [.pio\build\blackmagic-esp32\sections.ld] Error 1
+========================= [FAILED] Took 251.24 seconds =========================
+Exception: <WIRELESS_DEBUG>\scripts\build-offline.ps1:57
+Line |
+  57 |  if($LASTEXITCODE -ne 0){throw 'Offline firmware build failed'}
+     |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Offline firmware build failed

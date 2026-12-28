@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-27T18:31:24.6365908+08:00",
+  "adapter": "Realtek 8811CU",
+  "alias": "Wi-Fi 5",
+  "driver": "1030.38.712.2019",
+  "state": "connected",
+  "link_mbps": 433.3,
+  "local_ipv4": "192.168.1.26",
+  "interface_index": 21,
+  "bound_https": {
+    "elapsed_ms": 188,
+    "received_bytes": 557,
+    "tls": "TLSv1.3",
+    "server_name": "cloudflare-dns.com",
+    "target": "1.1.1.1:443",
+    "http_status": 301,
+    "interface_option": "IP_UNICAST_IF"
+  },
+  "packet_errors": {
+    "receive": 0,
+    "outbound": 0
+  },
+  "esp32": {
+    "usb": "CP210x",
+    "flash_written": false,
+    "port": "COM5",
+    "rom_query": "failed auto-download, boot 0x13"
+  }
+}

@@ -1,0 +1,34 @@
+Captured tool output; workstation directory prefixes normalized.
+Source: wd-perf-tests.log
+
+test_dashboard_snapshot_integrity (test_offline_sources.OfflineSources.test_dashboard_snapshot_integrity) ... ok
+test_offline_guard_blocks_external_connection (test_offline_sources.OfflineSources.test_offline_guard_blocks_external_connection) ... ok
+test_vendored_source_integrity (test_offline_sources.OfflineSources.test_vendored_source_integrity) ... ok
+test_native_pipeline_and_buffer (test_perf_native.PerformanceCode.test_native_pipeline_and_buffer) ... FAIL
+test_overlay_generation_keeps_vendor_sources (test_perf_native.PerformanceCode.test_overlay_generation_keeps_vendor_sources) ... ok
+test_bounds_and_backpressure (test_pipeline.Tests.test_bounds_and_backpressure) ... ok
+test_dashboard (test_pipeline.Tests.test_dashboard) ... ok
+test_filter (test_pipeline.Tests.test_filter) ... ok
+test_fragment_and_crlf (test_pipeline.Tests.test_fragment_and_crlf) ... ok
+test_invalid_metadata (test_pipeline.Tests.test_invalid_metadata) ... ok
+test_oversize_recovers (test_pipeline.Tests.test_oversize_recovers) ... ok
+test_real_tcp_reconnect (test_pipeline.Tests.test_real_tcp_reconnect) ... ok
+test_source_reset_discards_partial (test_pipeline.Tests.test_source_reset_discards_partial) ... ok
+test_corruption_and_resync (test_robot_stress.StressParserTests.test_corruption_and_resync) ... ok
+test_fragmentation_and_referee_values (test_robot_stress.StressParserTests.test_fragmentation_and_referee_values) ... ok
+test_largest_frame (test_robot_stress.StressParserTests.test_largest_frame) ... ok
+test_oversized_header_bounded (test_robot_stress.StressParserTests.test_oversized_header_bounded) ... ok
+
+======================================================================
+FAIL: test_native_pipeline_and_buffer (test_perf_native.PerformanceCode.test_native_pipeline_and_buffer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WIRELESS_DEBUG>\tests\test_perf_native.py", line 43, in test_native_pipeline_and_buffer
+    self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+AssertionError: 3221226505 != 0 : Assertion failed: !wd_swd_read_block(&ap, output, 0x20000000U, 8), file <WIRELESS_DEBUG>\tests\native_perf.c, line 89
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 12.750s
+
+FAILED (failures=1)

@@ -1,0 +1,17 @@
+{
+  "interface": "Wi-Fi 5 / Realtek USB",
+  "source_ip": "192.168.4.2",
+  "target": "192.168.4.1:2345",
+  "version": {
+    "reply": "OK",
+    "console": "Black Magic Probe (ESP32) v2.1.0-51-g235d2c34+esp32c3 (esp32 dfa618d-wd-rtt1), Hardware Version 0\nCopyright (C) 2010-2025 Black Magic Debug Project\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\n"
+  },
+  "frequency 100000": {
+    "reply": "OK",
+    "console": "Debug iface frequency set to 100000Hz\n"
+  },
+  "swdp_scan": {
+    "reply": "OK",
+    "console": "Target voltage: Unknown\nAvailable Targets:\nNo. Att Driver\n 1      STM32F40x M4\n"
+  }
+}
