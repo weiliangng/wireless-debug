@@ -34,7 +34,12 @@ is invented. Later success does not erase an earlier failure.
 | F21 | Initial panel-helper attempts still left blanks | Session observations: missing `workbench.debug.variablesView.focus` command, then a dummy frame incorrectly treated as paused | Use actual built-in focus commands, pause for a real frame, seed validated watches and hide empty providers. Final live session: 12/12 watches read successfully, no helper errors; 168 MHz, 13 tasks, 25,944-byte free RTOS heap. [Evidence](../evidence/vscode-panels-2026-12-28.json), [final screenshot](images/vscode-final-debug-setup.png). Initial failed helper reports were overwritten; obsolete helper IDs were uninstalled. |
 | F22 | Draft release tag lookup failed after visibility change | Session observation: `release not found` while the draft still existed by release ID | Published by release ID; repository/release anonymous access and exact full-image SHA256 verified. This affected publication, not measured SWD/RTT performance. [Published release](https://github.com/weiliangng/wireless-debug/releases/tag/v0.1.0). |
 
-## What remains unmeasured
+## What remained unmeasured in the original throughput/release ledger
+
+This list records that historical test boundary. SCV2 integration, memory fit,
+physical telemetry/CLI, debugger coexistence and manual recovery were subsequently
+tested; see [current validation](validation-2026-12-30.md). The other measurement
+limits below are not removed by those later application tests.
 
 - Physical SWCLK frequency and per-function timing breakdown.
 - A real wired 921600-baud UART-versus-wireless RTT A/B throughput test.

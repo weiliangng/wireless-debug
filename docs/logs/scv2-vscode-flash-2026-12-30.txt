@@ -1,0 +1,42 @@
+=cmd-param-changed,param="logging enabled",value="on"
+~"Loading section .isr_vector, size 0x1d8 lma 0x8000000\n"
+17+download,{section=".isr_vector",section-size="472",total-size="1046667"}
+17+download,{section=".isr_vector",section-sent="472",section-size="472",total-sent="472",total-size="1046667"}
+~"Loading section .note.gnu.build-id, size 0x24 lma 0x80001d8\n"
+17+download,{section=".note.gnu.build-id",section-size="36",total-size="1046667"}
+~"Loading section .text, size 0x18754 lma 0x8000200\n"
+17+download,{section=".text",section-size="100180",total-size="1046667"}
+17+download,{section=".text",section-sent="7824",section-size="100180",total-sent="8332",total-size="1046667"}
+17+download,{section=".text",section-sent="14640",section-size="100180",total-sent="15148",total-size="1046667"}
+17+download,{section=".text",section-sent="22464",section-size="100180",total-sent="22972",total-size="1046667"}
+17+download,{section=".text",section-sent="30256",section-size="100180",total-sent="30764",total-size="1046667"}
+17+download,{section=".text",section-sent="38048",section-size="100180",total-sent="38556",total-size="1046667"}
+17+download,{section=".text",section-sent="44864",section-size="100180",total-sent="45372",total-size="1046667"}
+17+download,{section=".text",section-sent="51680",section-size="100180",total-sent="52188",total-size="1046667"}
+17+download,{section=".text",section-sent="59456",section-size="100180",total-sent="59964",total-size="1046667"}
+17+download,{section=".text",section-sent="67280",section-size="100180",total-sent="67788",total-size="1046667"}
+17+download,{section=".text",section-sent="75088",section-size="100180",total-sent="75596",total-size="1046667"}
+17+download,{section=".text",section-sent="82816",section-size="100180",total-sent="83324",total-size="1046667"}
+17+download,{section=".text",section-sent="89568",section-size="100180",total-sent="90076",total-size="1046667"}
+17+download,{section=".text",section-sent="96352",section-size="100180",total-sent="96860",total-size="1046667"}
+~"Loading section .rodata, size 0x2230 lma 0x8018958\n"
+17+download,{section=".rodata",section-size="8752",total-size="1046667"}
+17+download,{section=".rodata",section-sent="3960",section-size="8752",total-sent="104648",total-size="1046667"}
+~"Loading section .ARM, size 0x8 lma 0x801ab88\n"
+17+download,{section=".ARM",section-size="8",total-size="1046667"}
+~"Loading section .init_array, size 0x4 lma 0x801ab90\n"
+17+download,{section=".init_array",section-size="4",total-size="1046667"}
+~"Loading section .fini_array, size 0x4 lma 0x801ab94\n"
+17+download,{section=".fini_array",section-size="4",total-size="1046667"}
+~"Loading section .data, size 0x3ec lma 0x801ab98\n"
+17+download,{section=".data",section-size="1004",total-size="1046667"}
+~"Start address 0x08014f50, load size 110460\n"
+~"Transfer rate: 11 KB/sec, 928 bytes/write.\n"
+~"Section .isr_vector, range 0x8000000 -- 0x80001d8: matched.\n"
+~"Section .note.gnu.build-id, range 0x80001d8 -- 0x80001fc: matched.\n"
+~"Section .text, range 0x8000200 -- 0x8018954: matched.\n"
+~"Section .rodata, range 0x8018958 -- 0x801ab88: matched.\n"
+~"Section .ARM, range 0x801ab88 -- 0x801ab90: matched.\n"
+~"Section .init_array, range 0x801ab90 -- 0x801ab94: matched.\n"
+~"Section .fini_array, range 0x801ab94 -- 0x801ab98: matched.\n"
+~"Section .data, range 0x801ab98 -- 0x801af84: matched.\n"

@@ -1,0 +1,16 @@
+{
+  "host": "192.168.4.1",
+  "stall_seconds": 12,
+  "target_control_commands": 0,
+  "local_address": "192.168.4.2",
+  "receiver_buffer": 1024,
+  "initial_bytes": 128,
+  "before": "RTT_TRANSPORT capacity=65536 used=0 high=48406 rejected=0 queued=3983879 sent=3983879 connections=2 stalls=4186 connected=1 stalled_disconnects=0 free_heap=106152 min_heap=72248 cpu_mhz=240 tick_hz=1000\n",
+  "replacement_bytes": 0,
+  "replacement_has_T4": false,
+  "after": "RTT_TRANSPORT capacity=65536 used=0 high=48406 rejected=0 queued=3983879 sent=3983879 connections=2 stalls=4186 connected=1 stalled_disconnects=0 free_heap=105932 min_heap=72248 cpu_mhz=240 tick_hz=1000\n",
+  "automatic_service": "RTT_AUTO bound=0 standalone=0 bindings=3 errors=0 memory_only=1 cpu_control=0\n",
+  "stalled_peer_evicted": false,
+  "elapsed_s": 12.297,
+  "passed": false
+}

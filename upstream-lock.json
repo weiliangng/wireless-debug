@@ -16,13 +16,14 @@
   "segger_rtt": {
     "vendored": true,
     "version": "V8.58.0",
-    "required_for": "future SCV2 target integration",
+    "required_for": "ESP32 local-memory bench and physical F407/SCV2 target integration",
     "path": "vendor/segger-rtt",
     "url": "https://github.com/SEGGERMicro/RTT",
     "commit": "4d8feab3150f86f37a9d323ddc88d6cdf5673072",
     "used_by": [
       "ESP32 local-memory bench",
-      "future SCV2 target integration"
+      "F407 opt-in RTT benchmark",
+      "SCV2 target RTT telemetry and full CLI"
     ]
   },
   "blackmagic_platform": "espressif32@6.13.0",

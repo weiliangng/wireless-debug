@@ -1,7 +1,7 @@
 {
   "scope": "Every retained JSON and unmatched GDB trial; no new hardware runs",
   "source_counts": {
-    "supporting / summary": 9,
+    "supporting / summary": 20,
     "mock radio": 1,
     "local-memory SEGGER/BMD radio": 4,
     "physical SWD transfer": 32
@@ -16,6 +16,7 @@
     "evidence/archive/8cd5305/evidence/radio.json": "mock radio",
     "evidence/blackmagic-firmware.json": "supporting / summary",
     "evidence/blackmagic-radio.json": "local-memory SEGGER/BMD radio",
+    "evidence/checkpoint-validation.json": "supporting / summary",
     "evidence/f407-swd-scan-2026-12-27.json": "supporting / summary",
     "evidence/hardware-connectivity-2026-12-27.json": "supporting / summary",
     "evidence/optimized-lean512-1mhz.json": "physical SWD transfer",
@@ -57,6 +58,16 @@
     "evidence/robot-rtt-max-8mhz.json": "physical SWD transfer",
     "evidence/robot-rtt-smoke.json": "physical SWD transfer",
     "evidence/robot-rtt-soak-1kb.json": "physical SWD transfer",
+    "evidence/rtt-peer-recovery-2026-12-30.json": "supporting / summary",
+    "evidence/rtt-peer-recovery-auto1-2026-12-30.json": "supporting / summary",
+    "evidence/rtt-peer-recovery-auto4-2026-12-30.json": "supporting / summary",
+    "evidence/rtt-peer-recovery-initial-failure-2026-12-30.json": "supporting / summary",
+    "evidence/rtt-priority-auto4-2026-12-30.json": "supporting / summary",
+    "evidence/scv2-old-firmware-compat-2026-12-30.json": "supporting / summary",
+    "evidence/scv2-rtt-cli-summary.json": "supporting / summary",
+    "evidence/scv2-vscode-2026-12-30.json": "supporting / summary",
+    "evidence/scv2-wireless-reflash-2026-12-30.json": "supporting / summary",
+    "evidence/swd-recovery-2026-12-30.json": "supporting / summary",
     "evidence/vscode-panels-2026-12-28.json": "supporting / summary"
   },
   "incomplete_gdb_only": [

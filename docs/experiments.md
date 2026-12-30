@@ -1,10 +1,10 @@
 # Complete experiment ledger
 
-This ledger inventories **32 physical-SWD transfer JSON files**, **4 local-memory radio runs**, **1 archived mock-radio run**, and **1 incomplete GDB-only trial**. All **46 source JSON artifacts** are classified at the end; provenance/summary files are not counted again as independent transfers.
+This ledger inventories **32 physical-SWD transfer JSON files**, **4 local-memory radio runs**, **1 archived mock-radio run**, and **1 incomplete GDB-only trial**. All **57 source JSON artifacts** are classified at the end; provenance/summary files are not counted again as independent transfers.
 
-Both the first implementation and intermediate optimization variants are retained. Archived mock evidence was recovered from Git commit `8cd5305`; its firmware is no longer supported. Historical reports describe their bench state at that time. The current release subsequently flashed the normal robot Debug application. No board was flashed or benchmark rerun to produce this documentation.
+Both the first implementation and intermediate optimization variants are retained. Archived mock evidence was recovered from Git commit `8cd5305`; its firmware is no longer supported. Historical reports describe their bench state at that time. The v0.1.0 release subsequently flashed the normal robot Debug application. No board was flashed or benchmark rerun to produce this documentation.
 
-Regenerate with `python scripts/document-experiments.py`; use `--check` to verify generated documentation. Machine-readable counterpart: [experiments-index.json](../evidence/experiments-index.json).
+Regenerate with `python scripts/document-experiments.py`; use `--check` to verify generated documentation. Machine-readable counterpart: [experiments-index.json](../evidence/experiments-index.json). Current SCV2/IDE integration results are in [validation](validation-2026-12-30.md).
 
 ## Units, scope and outcome rules
 
@@ -444,7 +444,7 @@ The [failure ledger](experiment-failures.md) retains hardware/download, Wi-Fi/pr
 ### R01
 
 <details>
-<summary>optimized-lean512-1mhz — OVERLOAD</summary>
+<summary>optimized-lean512-1mhz â€” OVERLOAD</summary>
 
 Source: [optimized-lean512-1mhz.json](../evidence/optimized-lean512-1mhz.json); [GDB transcript](../evidence/optimized-lean512-1mhz.gdb.txt)
 
@@ -541,7 +541,7 @@ Run deltas:
 ### R02
 
 <details>
-<summary>optimized-lean512-4mhz — OVERLOAD</summary>
+<summary>optimized-lean512-4mhz â€” OVERLOAD</summary>
 
 Source: [optimized-lean512-4mhz.json](../evidence/optimized-lean512-4mhz.json); [GDB transcript](../evidence/optimized-lean512-4mhz.gdb.txt)
 
@@ -638,7 +638,7 @@ Run deltas:
 ### R03
 
 <details>
-<summary>optimized-lean512-maxclock — OVERLOAD</summary>
+<summary>optimized-lean512-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-lean512-maxclock.json](../evidence/optimized-lean512-maxclock.json); [GDB transcript](../evidence/optimized-lean512-maxclock.gdb.txt)
 
@@ -735,7 +735,7 @@ Run deltas:
 ### R04
 
 <details>
-<summary>optimized-v2-lean1k-maxclock — OVERLOAD</summary>
+<summary>optimized-v2-lean1k-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v2-lean1k-maxclock.json](../evidence/optimized-v2-lean1k-maxclock.json); [GDB transcript](../evidence/optimized-v2-lean1k-maxclock.gdb.txt)
 
@@ -832,7 +832,7 @@ Run deltas:
 ### R05
 
 <details>
-<summary>optimized-v3-large-ring-maxclock — OVERLOAD</summary>
+<summary>optimized-v3-large-ring-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v3-large-ring-maxclock.json](../evidence/optimized-v3-large-ring-maxclock.json); [GDB transcript](../evidence/optimized-v3-large-ring-maxclock.gdb.txt)
 
@@ -929,7 +929,7 @@ Run deltas:
 ### R06
 
 <details>
-<summary>optimized-v3-lean1k-128kbps-60s — OVERLOAD</summary>
+<summary>optimized-v3-lean1k-128kbps-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v3-lean1k-128kbps-60s.json](../evidence/optimized-v3-lean1k-128kbps-60s.json); [GDB transcript](../evidence/optimized-v3-lean1k-128kbps-60s.gdb.txt)
 
@@ -1026,7 +1026,7 @@ Run deltas:
 ### R07
 
 <details>
-<summary>optimized-v3-lean1k-60s — OVERLOAD</summary>
+<summary>optimized-v3-lean1k-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v3-lean1k-60s.json](../evidence/optimized-v3-lean1k-60s.json); [GDB transcript](../evidence/optimized-v3-lean1k-60s.gdb.txt)
 
@@ -1123,7 +1123,7 @@ Run deltas:
 ### R08
 
 <details>
-<summary>optimized-v3-lean256-maxclock — OVERLOAD</summary>
+<summary>optimized-v3-lean256-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v3-lean256-maxclock.json](../evidence/optimized-v3-lean256-maxclock.json); [GDB transcript](../evidence/optimized-v3-lean256-maxclock.gdb.txt)
 
@@ -1220,7 +1220,7 @@ Run deltas:
 ### R09
 
 <details>
-<summary>optimized-v3-lean512-96kbps-60s — OVERLOAD</summary>
+<summary>optimized-v3-lean512-96kbps-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v3-lean512-96kbps-60s.json](../evidence/optimized-v3-lean512-96kbps-60s.json); [GDB transcript](../evidence/optimized-v3-lean512-96kbps-60s.gdb.txt)
 
@@ -1317,7 +1317,7 @@ Run deltas:
 ### R10
 
 <details>
-<summary>optimized-v3-lean512-maxclock — OVERLOAD</summary>
+<summary>optimized-v3-lean512-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v3-lean512-maxclock.json](../evidence/optimized-v3-lean512-maxclock.json); [GDB transcript](../evidence/optimized-v3-lean512-maxclock.gdb.txt)
 
@@ -1414,7 +1414,7 @@ Run deltas:
 ### R11
 
 <details>
-<summary>optimized-v4-large-ring-maxclock — OVERLOAD</summary>
+<summary>optimized-v4-large-ring-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v4-large-ring-maxclock.json](../evidence/optimized-v4-large-ring-maxclock.json); [GDB transcript](../evidence/optimized-v4-large-ring-maxclock.gdb.txt)
 
@@ -1511,7 +1511,7 @@ Run deltas:
 ### R12
 
 <details>
-<summary>optimized-v4-lean1k-112000Bps-poll1-60s — CLEAN</summary>
+<summary>optimized-v4-lean1k-112000Bps-poll1-60s â€” CLEAN</summary>
 
 Source: [optimized-v4-lean1k-112000Bps-poll1-60s.json](../evidence/optimized-v4-lean1k-112000Bps-poll1-60s.json); [GDB transcript](../evidence/optimized-v4-lean1k-112000Bps-poll1-60s.gdb.txt)
 
@@ -1608,7 +1608,7 @@ Run deltas:
 ### R13
 
 <details>
-<summary>optimized-v4-lean1k-128000Bps-poll1-60s — OVERLOAD</summary>
+<summary>optimized-v4-lean1k-128000Bps-poll1-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean1k-128000Bps-poll1-60s.json](../evidence/optimized-v4-lean1k-128000Bps-poll1-60s.json); [GDB transcript](../evidence/optimized-v4-lean1k-128000Bps-poll1-60s.gdb.txt)
 
@@ -1705,7 +1705,7 @@ Run deltas:
 ### R14
 
 <details>
-<summary>optimized-v4-lean1k-128kbps-60s — OVERLOAD</summary>
+<summary>optimized-v4-lean1k-128kbps-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean1k-128kbps-60s.json](../evidence/optimized-v4-lean1k-128kbps-60s.json); [GDB transcript](../evidence/optimized-v4-lean1k-128kbps-60s.gdb.txt)
 
@@ -1802,7 +1802,7 @@ Run deltas:
 ### R15
 
 <details>
-<summary>optimized-v4-lean1k-60s — OVERLOAD</summary>
+<summary>optimized-v4-lean1k-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean1k-60s.json](../evidence/optimized-v4-lean1k-60s.json); [GDB transcript](../evidence/optimized-v4-lean1k-60s.gdb.txt)
 
@@ -1899,7 +1899,7 @@ Run deltas:
 ### R16
 
 <details>
-<summary>optimized-v4-lean1k-maxclock — OVERLOAD</summary>
+<summary>optimized-v4-lean1k-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean1k-maxclock.json](../evidence/optimized-v4-lean1k-maxclock.json); [GDB transcript](../evidence/optimized-v4-lean1k-maxclock.gdb.txt)
 
@@ -1996,7 +1996,7 @@ Run deltas:
 ### R17
 
 <details>
-<summary>optimized-v4-lean1k-pause-backpressure — OVERLOAD</summary>
+<summary>optimized-v4-lean1k-pause-backpressure â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean1k-pause-backpressure.json](../evidence/optimized-v4-lean1k-pause-backpressure.json); [GDB transcript](../evidence/optimized-v4-lean1k-pause-backpressure.gdb.txt)
 
@@ -2093,7 +2093,7 @@ Run deltas:
 ### R18
 
 <details>
-<summary>optimized-v4-lean1k-pause-buffered — CLEAN</summary>
+<summary>optimized-v4-lean1k-pause-buffered â€” CLEAN</summary>
 
 Source: [optimized-v4-lean1k-pause-buffered.json](../evidence/optimized-v4-lean1k-pause-buffered.json); [GDB transcript](../evidence/optimized-v4-lean1k-pause-buffered.gdb.txt)
 
@@ -2190,7 +2190,7 @@ Run deltas:
 ### R19
 
 <details>
-<summary>optimized-v4-lean256-maxclock — OVERLOAD</summary>
+<summary>optimized-v4-lean256-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean256-maxclock.json](../evidence/optimized-v4-lean256-maxclock.json); [GDB transcript](../evidence/optimized-v4-lean256-maxclock.gdb.txt)
 
@@ -2287,7 +2287,7 @@ Run deltas:
 ### R20
 
 <details>
-<summary>optimized-v4-lean512-96000Bps-60s — OVERLOAD</summary>
+<summary>optimized-v4-lean512-96000Bps-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean512-96000Bps-60s.json](../evidence/optimized-v4-lean512-96000Bps-60s.json); [GDB transcript](../evidence/optimized-v4-lean512-96000Bps-60s.gdb.txt)
 
@@ -2384,7 +2384,7 @@ Run deltas:
 ### R21
 
 <details>
-<summary>optimized-v4-lean512-96000Bps-poll1-60s — OVERLOAD</summary>
+<summary>optimized-v4-lean512-96000Bps-poll1-60s â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean512-96000Bps-poll1-60s.json](../evidence/optimized-v4-lean512-96000Bps-poll1-60s.json); [GDB transcript](../evidence/optimized-v4-lean512-96000Bps-poll1-60s.gdb.txt)
 
@@ -2481,7 +2481,7 @@ Run deltas:
 ### R22
 
 <details>
-<summary>optimized-v4-lean512-maxclock — OVERLOAD</summary>
+<summary>optimized-v4-lean512-maxclock â€” OVERLOAD</summary>
 
 Source: [optimized-v4-lean512-maxclock.json](../evidence/optimized-v4-lean512-maxclock.json); [GDB transcript](../evidence/optimized-v4-lean512-maxclock.gdb.txt)
 
@@ -2578,7 +2578,7 @@ Run deltas:
 ### R23
 
 <details>
-<summary>release-v0.1.0-f407-rtt-paced — CLEAN</summary>
+<summary>release-v0.1.0-f407-rtt-paced â€” CLEAN</summary>
 
 Source: [release-v0.1.0-f407-rtt-paced.json](../evidence/release-v0.1.0-f407-rtt-paced.json); [GDB transcript](../evidence/release-v0.1.0-f407-rtt-paced.gdb.txt)
 
@@ -2675,7 +2675,7 @@ Run deltas:
 ### R24
 
 <details>
-<summary>release-v0.1.0-f407-rtt — OVERLOAD</summary>
+<summary>release-v0.1.0-f407-rtt â€” OVERLOAD</summary>
 
 Source: [release-v0.1.0-f407-rtt.json](../evidence/release-v0.1.0-f407-rtt.json); [GDB transcript](../evidence/release-v0.1.0-f407-rtt.gdb.txt)
 
@@ -2772,7 +2772,7 @@ Run deltas:
 ### R25
 
 <details>
-<summary>robot-rtt-100khz — OVERLOAD</summary>
+<summary>robot-rtt-100khz â€” OVERLOAD</summary>
 
 Source: [robot-rtt-100khz.json](../evidence/robot-rtt-100khz.json); [GDB transcript](../evidence/robot-rtt-100khz.gdb.txt)
 
@@ -2860,7 +2860,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R26
 
 <details>
-<summary>robot-rtt-1mhz — OVERLOAD</summary>
+<summary>robot-rtt-1mhz â€” OVERLOAD</summary>
 
 Source: [robot-rtt-1mhz.json](../evidence/robot-rtt-1mhz.json); [GDB transcript](../evidence/robot-rtt-1mhz.gdb.txt)
 
@@ -2948,7 +2948,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R27
 
 <details>
-<summary>robot-rtt-max-2mhz — OVERLOAD</summary>
+<summary>robot-rtt-max-2mhz â€” OVERLOAD</summary>
 
 Source: [robot-rtt-max-2mhz.json](../evidence/robot-rtt-max-2mhz.json); [GDB transcript](../evidence/robot-rtt-max-2mhz.gdb.txt)
 
@@ -3030,7 +3030,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R28
 
 <details>
-<summary>robot-rtt-max-40mhz — OVERLOAD</summary>
+<summary>robot-rtt-max-40mhz â€” OVERLOAD</summary>
 
 Source: [robot-rtt-max-40mhz.json](../evidence/robot-rtt-max-40mhz.json); [GDB transcript](../evidence/robot-rtt-max-40mhz.gdb.txt)
 
@@ -3112,7 +3112,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R29
 
 <details>
-<summary>robot-rtt-max-4mhz — OVERLOAD</summary>
+<summary>robot-rtt-max-4mhz â€” OVERLOAD</summary>
 
 Source: [robot-rtt-max-4mhz.json](../evidence/robot-rtt-max-4mhz.json); [GDB transcript](../evidence/robot-rtt-max-4mhz.gdb.txt)
 
@@ -3194,7 +3194,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R30
 
 <details>
-<summary>robot-rtt-max-8mhz — FAIL</summary>
+<summary>robot-rtt-max-8mhz â€” FAIL</summary>
 
 Source: [robot-rtt-max-8mhz.json](../evidence/robot-rtt-max-8mhz.json); [GDB transcript](../evidence/robot-rtt-max-8mhz.gdb.txt)
 
@@ -3276,7 +3276,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R31
 
 <details>
-<summary>robot-rtt-smoke — FAIL</summary>
+<summary>robot-rtt-smoke â€” FAIL</summary>
 
 Source: [robot-rtt-smoke.json](../evidence/robot-rtt-smoke.json); [GDB transcript](../evidence/robot-rtt-smoke.gdb.txt)
 
@@ -3364,7 +3364,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 ### R32
 
 <details>
-<summary>robot-rtt-soak-1kb — CLEAN</summary>
+<summary>robot-rtt-soak-1kb â€” CLEAN</summary>
 
 Source: [robot-rtt-soak-1kb.json](../evidence/robot-rtt-soak-1kb.json); [GDB transcript](../evidence/robot-rtt-soak-1kb.gdb.txt)
 
@@ -3451,6 +3451,7 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 | [evidence/archive/8cd5305/evidence/radio.json](../evidence/archive/8cd5305/evidence/radio.json) | mock radio |
 | [evidence/blackmagic-firmware.json](../evidence/blackmagic-firmware.json) | supporting / summary |
 | [evidence/blackmagic-radio.json](../evidence/blackmagic-radio.json) | local-memory SEGGER/BMD radio |
+| [evidence/checkpoint-validation.json](../evidence/checkpoint-validation.json) | supporting / summary |
 | [evidence/f407-swd-scan-2026-12-27.json](../evidence/f407-swd-scan-2026-12-27.json) | supporting / summary |
 | [evidence/hardware-connectivity-2026-12-27.json](../evidence/hardware-connectivity-2026-12-27.json) | supporting / summary |
 | [evidence/optimized-lean512-1mhz.json](../evidence/optimized-lean512-1mhz.json) | physical SWD transfer |
@@ -3492,6 +3493,16 @@ ESP32 occupancy/heap/stall snapshots: N/R.
 | [evidence/robot-rtt-max-8mhz.json](../evidence/robot-rtt-max-8mhz.json) | physical SWD transfer |
 | [evidence/robot-rtt-smoke.json](../evidence/robot-rtt-smoke.json) | physical SWD transfer |
 | [evidence/robot-rtt-soak-1kb.json](../evidence/robot-rtt-soak-1kb.json) | physical SWD transfer |
+| [evidence/rtt-peer-recovery-2026-12-30.json](../evidence/rtt-peer-recovery-2026-12-30.json) | supporting / summary |
+| [evidence/rtt-peer-recovery-auto1-2026-12-30.json](../evidence/rtt-peer-recovery-auto1-2026-12-30.json) | supporting / summary |
+| [evidence/rtt-peer-recovery-auto4-2026-12-30.json](../evidence/rtt-peer-recovery-auto4-2026-12-30.json) | supporting / summary |
+| [evidence/rtt-peer-recovery-initial-failure-2026-12-30.json](../evidence/rtt-peer-recovery-initial-failure-2026-12-30.json) | supporting / summary |
+| [evidence/rtt-priority-auto4-2026-12-30.json](../evidence/rtt-priority-auto4-2026-12-30.json) | supporting / summary |
+| [evidence/scv2-old-firmware-compat-2026-12-30.json](../evidence/scv2-old-firmware-compat-2026-12-30.json) | supporting / summary |
+| [evidence/scv2-rtt-cli-summary.json](../evidence/scv2-rtt-cli-summary.json) | supporting / summary |
+| [evidence/scv2-vscode-2026-12-30.json](../evidence/scv2-vscode-2026-12-30.json) | supporting / summary |
+| [evidence/scv2-wireless-reflash-2026-12-30.json](../evidence/scv2-wireless-reflash-2026-12-30.json) | supporting / summary |
+| [evidence/swd-recovery-2026-12-30.json](../evidence/swd-recovery-2026-12-30.json) | supporting / summary |
 | [evidence/vscode-panels-2026-12-28.json](../evidence/vscode-panels-2026-12-28.json) | supporting / summary |
 
 Additional negative/build logs are under [evidence/diagnostics](../evidence/diagnostics); archived mock reports/tests under [evidence/archive/8cd5305](../evidence/archive/8cd5305). Original higher-level narratives remain linked from the README.

@@ -1,0 +1,55 @@
+{
+  "created_utc": "2026-12-30T16:32:30.654273+00:00",
+  "scope": "Documentation and source checkpoint; no new hardware experiments",
+  "hardware_mutations_this_checkpoint": false,
+  "new_live_watch_feature": false,
+  "probe": {
+    "version": "dfa618d-wd-rtt-recover1",
+    "offline_build": "passed",
+    "tests_passed": 21,
+    "linked_flash_bytes": 976655,
+    "static_RAM_bytes": 123268,
+    "app_bytes": 977056,
+    "app_sha256": "719592a37d96352bb0c00d4bac7280012c998d51eccc080d13286174fdb5c74d",
+    "app_flashed_this_checkpoint": false
+  },
+  "robot_firmware": {
+    "commit": "d356a5e06a95839c139d4d7578434cb4ae3076fa",
+    "Debug_build": "passed; no work to do",
+    "RTTLean1K_build": "passed; no work to do"
+  },
+  "scv2": {
+    "commit": "67ec8ddcd30d5980dce1d37271e327d83a0ee2e1",
+    "MinSizeRel_build": "passed; no work to do",
+    "backup_tests": 3,
+    "flash_guard_tests": 6,
+    "real_SEGGER_native_RTT_CLI": "passed",
+    "vendor_warnings": "Unchanged SEGGER host size conversions; original vendor whitespace retained"
+  },
+  "dashboard": {
+    "scope": "Staged probe-only source snapshot; unrelated Energy Observer worktree changes excluded",
+    "status": "passed: source, headless UI, Windows packaging and packaged self-test",
+    "initial_test_failures": "Two staged UI tab expectations belonged to excluded Energy Observer work; returned those tests to HEAD in the index and retained working-tree edits. Final full probe-only suite passed all 109 tests.",
+    "commit": "5a0ca66a4b35fbb586c8d690748f1020ce034c39",
+    "tests_passed": 109,
+    "source_self_test": "passed",
+    "headless_UI_smoke": "passed",
+    "Windows_package_build": "passed",
+    "packaged_self_test": "passed",
+    "validation_package_bytes": 67404912,
+    "validation_package_sha256": "f323fa67900f06b7ac13bd156b56f1247f97d4e73cdc1dc3ba65485102f48453",
+    "package_scope": "Isolated ignored snapshot output; actual installed app not replaced; executable/checksum not committed"
+  },
+  "images": {
+    "count": 6,
+    "unchanged_bytes_verified": true,
+    "manifest": "docs/images/sources.json"
+  },
+  "documentation": {
+    "generated_ledger": "README-independent; transfer captures distinguished from integration summaries",
+    "external_feature_references": "research only; no stack migration selected",
+    "local_links_checked": 68,
+    "JSON_files_parsed": 67
+  },
+  "publication": "Local commits only; no new release"
+}

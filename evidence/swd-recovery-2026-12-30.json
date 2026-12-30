@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-30",
+  "probe_version": "dfa618d-wd-rtt-recover1",
+  "probe_bin_bytes": 977056,
+  "probe_sha256": "719592a37d96352bb0c00d4bac7280012c998d51eccc080d13286174fdb5c74d",
+  "probe_upload": "COM5 115200 app 0x10000; esptool hash verified",
+  "probe_static_RAM_bytes": 123268,
+  "probe_linked_flash_bytes": 976655,
+  "target": "STM32G431xB SCV2",
+  "target_application_reflashed": false,
+  "target_options_changed": false,
+  "target_added_flash_bytes": 0,
+  "target_added_RAM_bytes": 0,
+  "network_interface": "Wi-Fi 5 (USB Realtek 8811CU)",
+  "source_IP": "192.168.4.2",
+  "internal_internet_interface": "Wi-Fi",
+  "modes": {
+    "rtt": "manual recovery visible with fresh status and no GDB",
+    "serial": "hidden and guarded",
+    "tcp": "hidden and guarded"
+  },
+  "phases": {
+    "before-running-reset": {
+      "elapsed_s": 17.762,
+      "last_seq": 1927745,
+      "sample_age_s": 0.073,
+      "recovery_enabled": true,
+      "recovery_busy": false,
+      "recovery_message": "",
+      "probe_status": {
+        "protocol": "WD-STATUS/1",
+        "firmware": "dfa618d-wd-rtt-recover1",
+        "uptime_ms": 33117,
+        "sequence": 2,
+        "state_age_ms": 2,
+        "resume_epoch": 1,
+        "gdb_connected": false,
+        "gdb_attached": false,
+        "gdb_busy": false,
+        "cpu_state": "unknown",
+        "cpu_observed_age_ms": null,
+        "stream_allowed": true,
+        "cli_allowed": true,
+        "rtt_bound": true,
+        "rtt_found": true,
+        "rtt_errors": 0,
+        "buffered_bytes": 264,
+        "stalled_disconnects": 0,
+        "telemetry_connections": 1,
+        "telemetry_sent": 425232,
+        "cli_blocked": 0,
+        "recovery_supported": true,
+        "recovery_busy": false,
+        "recovery_id": 0,
+        "recovery_result": "idle"
+      }
+    },
+    "after-running-reset": {
+      "elapsed_s": 24.673,
+      "last_seq": 588,
+      "sample_age_s": 0.035,
+      "recovery_enabled": true,
+      "recovery_busy": false,
+      "recovery_message": "Reset & Run completed; waiting for fresh telemetry.",
+      "probe_status": {
+        "protocol": "WD-STATUS/1",
+        "firmware": "dfa618d-wd-rtt-recover1",
+        "uptime_ms": 39667,
+        "sequence": 6,
+        "state_age_ms": 1,
+        "resume_epoch": 2,
+        "gdb_connected": false,
+        "gdb_attached": false,
+        "gdb_busy": false,
+        "cpu_state": "unknown",
+        "cpu_observed_age_ms": null,
+        "stream_allowed": true,
+        "cli_allowed": true,
+        "rtt_bound": true,
+        "rtt_found": true,
+        "rtt_errors": 0,
+        "buffered_bytes": 0,
+        "stalled_disconnects": 0,
+        "telemetry_connections": 1,
+        "telemetry_sent": 558036,
+        "cli_blocked": 0,
+        "recovery_supported": true,
+        "recovery_busy": false,
+        "recovery_id": 1753927271,
+        "recovery_result": "ok"
+      }
+    },
+    "after-probe-reboot-halted": {
+      "elapsed_s": 138.587,
+      "last_seq": 3427,
+      "sample_age_s": 3.719,
+      "recovery_enabled": true,
+      "recovery_busy": false,
+      "recovery_message": "Reset & Run completed; waiting for fresh telemetry.",
+      "probe_status": {
+        "protocol": "WD-STATUS/1",
+        "firmware": "dfa618d-wd-rtt-recover1",
+        "uptime_ms": 61890,
+        "sequence": 2,
+        "state_age_ms": 2,
+        "resume_epoch": 1,
+        "gdb_connected": false,
+        "gdb_attached": false,
+        "gdb_busy": false,
+        "cpu_state": "unknown",
+        "cpu_observed_age_ms": null,
+        "stream_allowed": true,
+        "cli_allowed": true,
+        "rtt_bound": true,
+        "rtt_found": true,
+        "rtt_errors": 0,
+        "buffered_bytes": 0,
+        "stalled_disconnects": 0,
+        "telemetry_connections": 1,
+        "telemetry_sent": 976,
+        "cli_blocked": 0,
+        "recovery_supported": true,
+        "recovery_busy": false,
+        "recovery_id": 0,
+        "recovery_result": "idle"
+      }
+    },
+    "before-halted-reset": {
+      "elapsed_s": 145.72,
+      "last_seq": 3427,
+      "sample_age_s": 10.852,
+      "recovery_enabled": true,
+      "recovery_busy": false,
+      "recovery_message": "Reset & Run completed; waiting for fresh telemetry.",
+      "probe_status": {
+        "protocol": "WD-STATUS/1",
+        "firmware": "dfa618d-wd-rtt-recover1",
+        "uptime_ms": 68912,
+        "sequence": 2,
+        "state_age_ms": 0,
+        "resume_epoch": 1,
+        "gdb_connected": false,
+        "gdb_attached": false,
+        "gdb_busy": false,
+        "cpu_state": "unknown",
+        "cpu_observed_age_ms": null,
+        "stream_allowed": true,
+        "cli_allowed": true,
+        "rtt_bound": true,
+        "rtt_found": true,
+        "rtt_errors": 0,
+        "buffered_bytes": 0,
+        "stalled_disconnects": 0,
+        "telemetry_connections": 1,
+        "telemetry_sent": 976,
+        "cli_blocked": 0,
+        "recovery_supported": true,
+        "recovery_busy": false,
+        "recovery_id": 0,
+        "recovery_result": "idle"
+      }
+    },
+    "after-halted-reset": {
+      "elapsed_s": 153.465,
+      "last_seq": 687,
+      "sample_age_s": 0.031,
+      "recovery_enabled": true,
+      "recovery_busy": false,
+      "recovery_message": "Reset & Run completed; waiting for fresh telemetry.",
+      "probe_status": {
+        "protocol": "WD-STATUS/1",
+        "firmware": "dfa618d-wd-rtt-recover1",
+        "uptime_ms": 76522,
+        "sequence": 6,
+        "state_age_ms": 1,
+        "resume_epoch": 2,
+        "gdb_connected": false,
+        "gdb_attached": false,
+        "gdb_busy": false,
+        "cpu_state": "unknown",
+        "cpu_observed_age_ms": null,
+        "stream_allowed": true,
+        "cli_allowed": true,
+        "rtt_bound": true,
+        "rtt_found": true,
+        "rtt_errors": 0,
+        "buffered_bytes": 0,
+        "stalled_disconnects": 0,
+        "telemetry_connections": 1,
+        "telemetry_sent": 131509,
+        "cli_blocked": 0,
+        "recovery_supported": true,
+        "recovery_busy": false,
+        "recovery_id": 2660334926,
+        "recovery_result": "ok"
+      }
+    }
+  },
+  "actions": [
+    {
+      "id": 1,
+      "reset_run": true,
+      "enabled": true
+    },
+    {
+      "id": 2,
+      "reset_run": true,
+      "enabled": false
+    },
+    {
+      "id": 3,
+      "reset_run": true,
+      "enabled": true
+    },
+    {
+      "id": 4,
+      "command": "diag runtime",
+      "enabled": true
+    }
+  ],
+  "telemetry_decoded_samples": 8692,
+  "telemetry_decode_errors": 0,
+  "target_sequence_resets": [
+    {
+      "before_seq": 1927801,
+      "after_seq": 0,
+      "receipt_s": 19.7007
+    },
+    {
+      "before_seq": 3427,
+      "after_seq": 0,
+      "receipt_s": 147.4654
+    }
+  ],
+  "recovery_audit_events": [
+    {
+      "time_s": 18.167823700001463,
+      "source": "probe_recovery",
+      "raw_b64": "",
+      "event": "Reset & Run requested"
+    },
+    {
+      "time_s": 18.678544500005955,
+      "source": "probe_recovery",
+      "raw_b64": "",
+      "event": "Reset & Run completed; waiting for fresh telemetry."
+    },
+    {
+      "time_s": 145.92679490000592,
+      "source": "probe_recovery",
+      "raw_b64": "",
+      "event": "Reset & Run requested"
+    },
+    {
+      "time_s": 146.45998380000674,
+      "source": "probe_recovery",
+      "raw_b64": "",
+      "event": "Reset & Run completed; waiting for fresh telemetry."
+    }
+  ],
+  "GDB_connected_rejection": {
+    "id": 480848373,
+    "result": "blocked"
+  },
+  "GDB_halted_rejection": {
+    "id": 3235069769,
+    "result": "blocked"
+  },
+  "GDB_halted_PC_before": "0x080052c0",
+  "GDB_halted_PC_after": "0x080052c0",
+  "final_diag_runtime": {
+    "command": "diag runtime",
+    "response": "Diagnostic build: Dec 28 2026 21:14:25\r\nStack guard method=2; control stack=1536 bytes\r\nImage tag=0x5526D2E6; crash journal valid/invalid/empty=3/0/61 latest=3 boot-save=4 attempts=0\r\nRuntime diagnostics (read only): clock=95999976 reset_flags=0x14000000 watchdog_boot=0 failed=0\r\n  Stack unused minimum default: 328 bytes\r\n  Stack unused minimum telemetry_usb: 1324 bytes\r\n  Stack unused minimum control: 1156 bytes\r\n  Stack unused minimum cli: 4464 bytes\r\n  Stack unused minimum uart_rx: 924 bytes\r\n  NVM transactions/yields/failures=0/0/0; max transaction/program/erase cycles=0/0/0\r\n  Telemetry period=10 ms priority/control=3/4; work last/max cycles=25826/43702; skipped=0 iterations=737\r\n  ADC ISR last/max cycles: 1011/1035\r\n  Control work max/tick-gap max cycles; gaps over2ms: 2811/97379/0\r\n  Control iterations/mean elapsed cycles: 7355/1943\r\n  Referee learner: removed; local model status is in L1\r\n  Previous fault reason=3 stalled-mask=0x0 tick=0 adc=0 pc=0x00000000 lr=0x00000000 cfsr=0x00000000 hfsr=0x00000000\r\nscv2> ",
+    "error": null,
+    "time_s": 153.807
+  },
+  "final_SWEN": 0,
+  "tests": {
+    "dashboard": 122,
+    "probe": 21,
+    "source_self_test": true,
+    "headless_UI_smoke": true,
+    "package_build": true,
+    "packaged_self_test": true,
+    "final_recovery_targeted_tests": 5
+  },
+  "failures": [
+    "ESP build: repeated TRY macro local declaration; fixed separate scopes",
+    "Native MSVC warnings-as-errors: stub global names shadowed production locals; renamed stubs",
+    "Probe EN reboot: Windows still reported USB Wi-Fi connected but TCP timed out; adapter disconnect/rejoin restored traffic",
+    "Live helper snapshot os.replace encountered OneDrive PermissionError; skips that update tick"
+  ],
+  "limits": [
+    "No physical target power-cycle/brownout qualification",
+    "No recovery when SWD is inaccessible; NRST not wired",
+    "Requests have no automatic retry; lost result may mean unknown outcome",
+    "GDB arriving after recovery starts waits for completion",
+    "Reset clears application state and stale breakpoints; not a safe-output interlock",
+    "Endpoint trusts AP clients; no TLS/per-client auth"
+  ],
+  "dashboard_package_sha256": "ff815f8f25da0b8ac0b15ec7c4b693594db6ad5f1ef05c2285c6e786c3123114",
+  "recovery_timings_s": [
+    {
+      "command_completed": 0.5107,
+      "new_boot_telemetry": 1.5329
+    },
+    {
+      "command_completed": 0.5332,
+      "new_boot_telemetry": 1.5386
+    }
+  ],
+  "final_UI_result_text": "Reset & Run completed."
+}

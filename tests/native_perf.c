@@ -128,9 +128,10 @@ static void ring_tests(void)
         assert(!wd_ring_consume(&ring, wd_ring_used(&ring)+1));
     }
 }
+#include "native_cli.c"
 int main(void)
 {
-    pipeline_tests(); ring_tests();
+    pipeline_tests(); ring_tests(); cli_tests();
     puts("PASS posted SWD reads, TAR boundaries, faults, fallback, ring wrap, full and partial retry");
     return 0;
 }

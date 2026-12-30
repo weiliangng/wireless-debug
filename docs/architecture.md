@@ -1,31 +1,92 @@
-# Architecture
+# Current architecture
 
-The repository contains a complete pinned ESP32 Black Magic source tree and the complete SEGGER RTT V8.58.0 target source tree. See `upstream-lock.json` and `vendor/source-manifest.json` for revisions and file hashes.
+This describes **dfa618d-wd-rtt-recover1**. Historical reports retain earlier,
+GDB-dependent implementations and their measurements.
 
-## Real probe
+## Debugger, server and ELF
 
-The `firmware/blackmagic` project uses ESP-IDF 5.5.3 through the pinned PlatformIO platform 6.13.0. It compiles upstream target drivers including STM32G4 support in `main/target/stm32l4.c`. The local CMake patch enables the upstream RTT reader. The original `rtt_if.h` declares the platform API. Wireless Debug supplies that API's TCP implementation.
+```mermaid
+flowchart LR
+    IDE["VS Code / Cortex-Debug"] --> GDB["Laptop: Arm GDB + matching ELF"]
+    GDB -->|"Wi-Fi TCP 2345 / GDB RSP"| BMP["ESP32: Black Magic GDB server"]
+    BMP -->|"SWD: GPIO14 DIO / GPIO13 CLK"| MCU["STM32 F407 or G431"]
+```
 
-The actual GDB server listens on TCP 2345. GDB owns target memory access and calls the upstream RTT polling code while the target runs. RTT normally requires an attached target and an active GDB session. It is not currently an autonomous reader after GDB detaches.
+Host GDB resolves expressions, types and source locations. The ELF need not fit
+in ESP32 RAM/flash: the server receives bounded memory/programming commands.
+Black Magic's target drivers provide SWD memory, flash and run control. The
+server exposes one core thread; host RTOS Views separately decodes task lists.
 
-Only RTT up-channel 1 enters an eight-chunk queue. Enqueue never waits on Wi-Fi. A separate FreeRTOS task sends raw bytes on TCP 19021, accepts one client, discards incoming bytes and yields at least one tick. A partially sent chunk is completed within a 100 ms send deadline or the client is closed. Full queues and absent viewers count transport drops. Upstream advances the target ring read pointer before transport delivery, so drops are possible and visible through the backend counter. The stream carries raw bytes and no target-side drop counters.
+## Telemetry and commands
 
-The host adapter filters complete printable allowlisted CSV records and adds W1 envelopes for the existing dashboard. Receipt and preparation timestamps are host monotonic times. They do not measure MCU generation time or SWD latency.
+```mermaid
+flowchart LR
+    APP["SCV2 existing telemetry / CLI tasks"] <-->|"SEGGER RAM rings"| SWD["ESP32 serialized SWD owner"]
+    SWD -->|"64 KiB staging / TCP 19021"| DASH["Dashboard raw RTT"]
+    DASH -->|"checked command / 19022"| SWD
+    SWD -->|"checked reply / 19022"| DASH
+    SWD -->|"read-only ownership / 19023"| DASH
+    DASH -->|"explicit Reset & Run / 19024"| REC["Recovery on same SWD owner"]
+```
 
-## Local-memory bench
+Up-channel 1 carries T4/D2/L1. Down-channel 0 carries CLI requests and up-channel
+0 replies. SEGGER supplies RAM layout/ring operations, not Wi-Fi or expression
+evaluation. Black Magic accesses rings through SWD; the backend bridges to TCP.
+Publishers consume target code/RAM/CPU, and collection consumes SWD/bus time.
 
-`monitor rtt_selftest` is available only with no attached target. It initializes the real SEGGER control block and a 2048-byte channel-1 ring through `integration/scv2_rtt_sink.c`. It emits twenty synthetic T4 records through the real `SEGGER_RTT_Write`, invokes the actual Black Magic control-block search and `poll_rtt`, and checks that the ring is drained. The 4800-byte stream wraps the ring more than twice.
+## One SWD owner
 
-The target memory callbacks permit only the local control block and its up buffers. They copy memory on the ESP32 and perform no SWD transactions. GDB remains the only task executing the RTT engine, avoiding concurrent changes to its global state. The bench disables RTT and resets its search/channel selection afterward.
+GDB, `wd_rtt_service.c` and explicit recovery execute through the serialized
+GDB/SWD task. The TCP sender is separate. Independent Core-1 SWD polling was
+discussed but not implemented: AP/cache/wire state must not race scans/flash.
 
-This validates the SEGGER/BMD memory-layout contract, control-block search, ring wrap, reader tail updates, RTT TCP backend, GDB commands and dashboard protocol path. It does not validate physical debug access, SCV2 firmware timing or flash operations.
+Autonomous discovery permits G431 ID 0x468 / 128 KiB and SRAM
+0x20000000..0x20008000. Its adapter allows ring RAM access plus narrow read-only
+identity checks, not flash/peripheral/DHCSR/DEMCR writes. Debug/system power
+requests do not attach/halt/resume/reset the CPU. It borrows a compatible
+debugger AP and rebinds after scan/reset/error. F407 does not use this allowlist.
 
-## Physical target gate
+RTT runs between complete GDB operations, not inside partial RSP packets/ACK
+exchanges or flash operations. GDB owns execution. Every open GDB TCP session,
+including detached sessions, excludes CLI. Unsent CLI bytes are cancelled on
+takeover; already delivered commands may execute. No automatic retry exists.
 
-The target connections remain unsoldered. Verify actual SWDIO, SWCLK, GND, logic reference and power ownership against both boards before wiring. The compiled classic ESP32 preset assigns SWDIO to GPIO14 and SWCLK to GPIO13. This is configuration information, not evidence of physical wiring.
+## Status and explicit recovery
 
-The next physical test must verify target identity and matching ELF before interpreting named memory. Actual attach, breakpoints, target flash, RTT throughput and record identity against SCV2 USB telemetry still require bench validation. The real SEGGER source and sink have been compiled by the ESP32 bench, but are not yet integrated into an SCV2 ARM application.
+19023 supplies receive-only WD-STATUS/1 newline JSON to two clients; incoming
+input closes the connection. CPU state reuses GDB's existing observations.
+Without GDB it deliberately says unobserved. No extra DHCSR/DFSR reads clear
+sticky flags. Status and telemetry are asynchronous, not an atomic snapshot.
 
-## Source-only offline scope
+Explicit 19024 recovery requires no GDB connection, validates SCV2, rescans,
+resets and detaches/runs on the same SWD owner. It has no flash/options command
+and no automatic retry. GDB wins over queued recovery, but an executing reset
+finishes before a new debugger takes over. See [protocol/tests](rtt-coexistence-2026-12-30.md).
 
-The repository tracks sources and tool-version metadata. Per the user's size preference, it excludes binary toolchains, SDK archives and the earlier Arduino mock firmware. Offline compilation requires a prepopulated tool cache matching build-tools.lock.json. The offline script disables Python outbound connections, pip indexes and the IDF component manager. No sibling checkout or GUI dependency is needed for the host tests. Windows tool-cache paths must be kept short enough for the IDF link commands.
+## Buffering and failures
+
+SCV2 has a 1,024-byte telemetry ring with whole-batch nonblocking drops. The
+ESP stages 64 KiB; capacity checks precede consumption commits. Partial sends
+and EAGAIN retain pending bytes. A viewer with queued data and no send progress
+is evicted after five seconds; quiet debugger stops are not stalled sends.
+Keepalives detect lost peers. Unread accepted TCP bytes may still be lost;
+probe resets destroy volatile staging. There is no durable sequence/ACK replay.
+
+More ESP RAM cannot retain snapshots never collected during SWD handover.
+Raw RTT uses host receipt timestamps; buffered old data may return in bursts.
+TCP retries cannot restore target-rejected offers or span broken connections.
+
+## Source and test scope
+
+Black Magic is pinned at dfa618d7b5d6643f934a917fb210e18aa730c745; SEGGER RTT
+V8.58.0 at 4d8feab3150f86f37a9d323ddc88d6cdf5673072. Three historical vendor
+integration edits are documented. Further changes are local source/overlays;
+generation does not rewrite vendor files and manifests check their hashes.
+ESP-IDF 5.5.3 / espressif32 6.13.0 and other external tools are pinned in
+build-tools.lock.json. Offline builds need a prepopulated cache.
+
+Local-memory tests compile real SEGGER/BMD with ESP-local buffers and no physical
+SWD. Historical mock tests are another category. F407 physical bandwidth, SCV2
+CLI/coexistence/recovery and actual IDE checks have separate evidence. The old
+synthetic helper refuses incompatible autonomous builds rather than silently
+testing the wrong ownership model.

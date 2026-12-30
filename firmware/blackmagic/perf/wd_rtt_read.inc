@@ -13,7 +13,7 @@ static rtt_retval_e print_rtt(target_s *const cur_target, const uint32_t i)
         return RTT_IDLE;
     if (count > sizeof(xmit_buf) - 8U)
         count = sizeof(xmit_buf) - 8U;
-    const uint32_t capacity = wd_rtt_available();
+    const uint32_t capacity = i == 0U ? wd_cli_available() : wd_rtt_available();
     if (count > capacity)
         count = capacity;
     if (!count)

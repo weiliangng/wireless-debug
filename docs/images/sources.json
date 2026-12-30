@@ -1,0 +1,47 @@
+{
+  "origin": "User-supplied attachments in this chat",
+  "images": [
+    {
+      "file": "scv2-vscode-paused.png",
+      "provided_name": "codex-clipboard-93ac8197-30ee-4ed9-82e3-101704d3b0a8.png",
+      "bytes": 268087,
+      "sha256": "97822a98f39a1deeeeabb6f887017fbe237ede758cd32aa1f66343de41863ac9",
+      "copied_unchanged": true
+    },
+    {
+      "file": "esp32-swd-harness.jpg",
+      "provided_name": "6168178258537551041.jpg",
+      "bytes": 597914,
+      "sha256": "f25d30ab95aad107dbdea092efcac587bc6095966f26d9d1d97cc36a534de814",
+      "copied_unchanged": true
+    },
+    {
+      "file": "scv2-wireless-bench.jpg",
+      "provided_name": "6172541537288394261.jpg",
+      "bytes": 525930,
+      "sha256": "b45d83e84e310d6f9fbb61c2f76478b317585ca7af6c14194eeae7be006abb58",
+      "copied_unchanged": true
+    },
+    {
+      "file": "f407-devc-wireless-bench.jpg",
+      "provided_name": "95a3e37f-30e0-4cd9-abe1-179eb9f5ce3c.jpg",
+      "bytes": 75857,
+      "sha256": "9b6997091bb903e2e70be32de212ca1d68e4bae460837b13f03b7bff2830cb1d",
+      "copied_unchanged": true
+    },
+    {
+      "file": "f407-vscode-paused.png",
+      "provided_name": "Screenshot 2026-12-30 233224.png",
+      "bytes": 291542,
+      "sha256": "26c2c5a25788d53c0bdb7366e7b70968f0f0c7dfa318022b44cfd3237b722466",
+      "copied_unchanged": true
+    },
+    {
+      "file": "scv2-dashboard-rtt-graphs.png",
+      "provided_name": "codex-clipboard-b509875c-c53f-4290-94e5-948338058c63.png",
+      "bytes": 174954,
+      "sha256": "2a8343eb2b1d25f3e44daa215ac549a94aa32c9db9cc26c2bf821b976bc875b3",
+      "copied_unchanged": true
+    }
+  ]
+}

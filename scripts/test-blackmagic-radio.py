@@ -61,7 +61,12 @@ def main():
     replies={}
     try:
         replies['supported']=rsp.command('qSupported')
-        for cmd in ('version','rtt status','rtt enable','rtt status','rtt disable'):
+        replies['version']=rsp.monitor('version')
+        if any(tag in replies['version'][1] for tag in ('-wd-rtt-auto','-wd-rtt-recover')):
+            raise RuntimeError('Legacy isolated-radio test requires the v0.1.0/cli1 polling model. '
+                'Automatic probe builds intentionally pause streaming during an unattached GDB session. '
+                'Use check-rtt-peer-recovery.py and docs/rtt-coexistence-2026-12-30.md; no synthetic data was injected.')
+        for cmd in ('rtt status','rtt enable','rtt status','rtt disable'):
             replies[cmd]=rsp.monitor(cmd)
             assert replies[cmd][0]=='OK',(cmd,replies[cmd])
         with W1Adapter(a.host,19021,'127.0.0.1',0,source_bind_host=ip,source_interface_index=index) as adapter:

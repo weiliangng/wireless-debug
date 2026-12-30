@@ -30,5 +30,7 @@ bundle retains GPLv3 and SEGGER notices, and its matching source is the public
 Git tag linked from the release.
 
 The local-memory bench compiles SEGGER's actual C implementation and the SCV2
-sink with the ESP32 compiler. This checks their protocol interaction on a
-32-bit address space. It is not a compiled or flashed SCV2 ARM application.
+sink with the ESP32 compiler. That isolated test is not an ARM/SWD test. The
+subsequent physical F407 benchmark and SCV2 telemetry/full-CLI integration are
+tracked in their related target repositories, with separate build/flash and
+runtime evidence. See docs/related-repositories.md and docs/validation-2026-12-30.md.

@@ -25,6 +25,145 @@ index 4029cf82..1025cefc 100644
 +/build/RTTLean/
 +/build/RTTLean1K/
 +/build/RTTLean256/
+diff --git a/.vscode/extensions.json b/.vscode/extensions.json
+new file mode 100644
+index 00000000..5acb2833
+--- /dev/null
++++ b/.vscode/extensions.json
+@@ -0,0 +1,7 @@
++{
++  "recommendations": [
++    "marus25.cortex-debug",
++    "ms-vscode.cmake-tools",
++    "ms-vscode.cpptools"
++  ]
++}
+diff --git a/.vscode/launch.json b/.vscode/launch.json
+new file mode 100644
+index 00000000..24acab4d
+--- /dev/null
++++ b/.vscode/launch.json
+@@ -0,0 +1,55 @@
++{
++  "version": "0.2.0",
++  "configurations": [
++    {
++      "name": "Wireless: flash + debug robot (Debug)",
++      "type": "cortex-debug",
++      "request": "launch",
++      "servertype": "external",
++      "cwd": "${workspaceFolder}",
++      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
++      "gdbTarget": "192.168.4.1:2345",
++      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
++      "device": "STM32F407IG",
++      "preLaunchTask": "Wireless: build and connect",
++      "preLaunchCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
++      "overrideLaunchCommands": [
++        "monitor rtt disable",
++        "monitor frequency 4000000",
++        "monitor swd_scan",
++        "attach 1",
++        "load",
++        "compare-sections",
++        "starti"
++      ],
++      "overrideResetCommands": ["starti"],
++      "overrideRestartCommands": ["starti"],
++      "runToEntryPoint": "main",
++      "swoConfig": {"enabled": false},
++      "rttConfig": {"enabled": false}
++    },
++    {
++      "name": "Wireless: attach robot (matching Debug ELF)",
++      "type": "cortex-debug",
++      "request": "attach",
++      "servertype": "external",
++      "cwd": "${workspaceFolder}",
++      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
++      "gdbTarget": "192.168.4.1:2345",
++      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
++      "device": "STM32F407IG",
++      "preLaunchTask": "Wireless: connect ESP32",
++      "preAttachCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
++      "overrideAttachCommands": [
++        "monitor rtt disable",
++        "monitor frequency 4000000",
++        "monitor swd_scan",
++        "attach 1"
++      ],
++      "overrideResetCommands": ["starti"],
++      "overrideRestartCommands": ["starti"],
++      "swoConfig": {"enabled": false},
++      "rttConfig": {"enabled": false}
++    }
++  ]
++}
+diff --git a/.vscode/settings.json b/.vscode/settings.json
+new file mode 100644
+index 00000000..0cc75936
+--- /dev/null
++++ b/.vscode/settings.json
+@@ -0,0 +1,10 @@
++{
++  "cmake.useCMakePresets": "always",
++  "cmake.configureOnOpen": false,
++  "cmake.cmakePath": "C:/ST/STM32CubeCLT_1.22.0/CMake/bin/cmake.exe",
++  "cortex-debug.armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
++  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
++  "debug.openDebug": "openOnDebugBreak",
++  "debug.inlineValues": "on",
++  "debug.toolBarLocation": "floating"
++}
+diff --git a/.vscode/tasks.json b/.vscode/tasks.json
+new file mode 100644
+index 00000000..59093161
+--- /dev/null
++++ b/.vscode/tasks.json
+@@ -0,0 +1,43 @@
++{
++  "version": "2.0.0",
++  "options": {
++    "cwd": "${workspaceFolder}",
++    "env": {
++      "PATH": "${config:cortex-debug.armToolchainPath};C:/ST/STM32CubeCLT_1.22.0/Ninja/bin;${env:PATH}"
++    }
++  },
++  "tasks": [
++    {
++      "label": "CMake: configure Debug",
++      "type": "process",
++      "command": "${config:cmake.cmakePath}",
++      "args": ["--preset", "Debug"],
++      "problemMatcher": []
++    },
++    {
++      "label": "CMake: build Debug",
++      "type": "process",
++      "command": "${config:cmake.cmakePath}",
++      "args": ["--build", "--preset", "Debug", "--parallel", "4"],
++      "dependsOn": "CMake: configure Debug",
++      "problemMatcher": "$gcc",
++      "group": {"kind": "build", "isDefault": true}
++    },
++    {
++      "label": "Wireless: connect ESP32",
++      "type": "process",
++      "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
++      "args": [
++        "-NoProfile", "-File",
++        "${workspaceFolder}/tools/connect-wireless-probe.ps1"
++      ],
++      "problemMatcher": []
++    },
++    {
++      "label": "Wireless: build and connect",
++      "dependsOn": ["CMake: build Debug", "Wireless: connect ESP32"],
++      "dependsOrder": "sequence",
++      "problemMatcher": []
++    }
++  ]
++}
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index b4bb363a..5522b262 100644
 --- a/CMakeLists.txt
@@ -135,54 +274,9 @@ index 1744cd67..74a76200 100644
      }
    ]
  }
-diff --git a/Core/Src/freertos.c b/Core/Src/freertos.c
-index e967b0d9..21f978a2 100644
---- a/Core/Src/freertos.c
-+++ b/Core/Src/freertos.c
-@@ -127,7 +127,9 @@ void MX_FREERTOS_Init(void) {
- 
-   /* Create the thread(s) */
-   /* creation of defaultTask */
-+  #ifndef WIRELESS_RTT_STRESS
-   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
-+#endif
- 
-   /* USER CODE BEGIN RTOS_THREADS */
-   /* add threads, ... */
-diff --git a/Core/Tasks/Src/master_task.c b/Core/Tasks/Src/master_task.c
-index 998a806c..2630371a 100644
---- a/Core/Tasks/Src/master_task.c
-+++ b/Core/Tasks/Src/master_task.c
-@@ -31,7 +31,21 @@ QueueHandle_t g_buzzing_task_msg;
- extern TaskHandle_t master_task_handle;
- extern gimbal_control_t gimbal_ctrl_data;
- 
-+#ifdef WIRELESS_RTT_STRESS
-+extern void wd_rtt_stress_task(void *argument);
-+#endif
-+
- void master_task(void *argument) {
-+#ifdef WIRELESS_RTT_STRESS
-+    /* Standalone bench only. No system_init, motor, gimbal, chassis or launcher tasks. */
-+    xTaskCreate(referee_processing_task, "referee_task", 512, NULL, 6, &referee_processing_task_handle);
-+#ifdef WIRELESS_RTT_LEAN
-+    xTaskCreate(wd_rtt_stress_task, "rtt_lean", 256, NULL, 2, NULL);
-+#else
-+    xTaskCreate(wd_rtt_stress_task, "rtt_stress", 1024, NULL, 2, NULL);
-+#endif
-+    vTaskDelete(NULL);
-+#else
- 	system_init();
- 	vTaskDelay(1000);
- 
-@@ -91,4 +105,5 @@ void master_task(void *argument) {
- 		vTaskDelay(1000);
- 	}
- 
-+#endif
- }
 diff --git a/Core/Bench/SEGGER_RTT_Conf.h b/Core/Bench/SEGGER_RTT_Conf.h
 new file mode 100644
+index 00000000..f6be167b
 --- /dev/null
 +++ b/Core/Bench/SEGGER_RTT_Conf.h
 @@ -0,0 +1,13 @@
@@ -201,6 +295,7 @@ new file mode 100644
 +#endif
 diff --git a/Core/Bench/STM32F407IGHX_RTT.ld b/Core/Bench/STM32F407IGHX_RTT.ld
 new file mode 100644
+index 00000000..da86ebf0
 --- /dev/null
 +++ b/Core/Bench/STM32F407IGHX_RTT.ld
 @@ -0,0 +1,179 @@
@@ -383,8 +478,99 @@ new file mode 100644
 +
 +  .ARM.attributes 0 : { *(.ARM.attributes) }
 +}
+diff --git a/Core/Bench/wireless_rtt_lean.c b/Core/Bench/wireless_rtt_lean.c
+new file mode 100644
+index 00000000..aa02acd7
+--- /dev/null
++++ b/Core/Bench/wireless_rtt_lean.c
+@@ -0,0 +1,84 @@
++/* Standalone small-footprint RTT variable benchmark. Actuator tasks disabled. */
++#include "board_lib.h"
++#include "task.h"
++#include "SEGGER_RTT.h"
++#include <string.h>
++
++extern ref_game_state_t ref_game_state;
++extern ref_game_robot_data2_t ref_robot_data;
++extern ref_robot_power_data_t ref_power_data;
++extern ref_buff_data_t ref_buff_data;
++extern uint32_t ref_robot_data_txno,ref_power_data_txno,ref_game_state_txno;
++
++typedef struct {
++    uint32_t attempts,accepted,rejected,offered_bytes,accepted_bytes;
++    uint32_t start_ms,end_ms,max_cycles,frame_bytes;
++} phase_stats_t;
++volatile phase_stats_t wd_rtt_phase_stats[7];
++volatile uint32_t wd_rtt_phase_ms=10000,wd_rtt_drain_ms=2000;
++volatile uint32_t wd_rtt_phase_mask=1,wd_rtt_batch_ms=1,wd_rtt_frames_per_batch=16;
++volatile uint32_t wd_rtt_done,wd_rtt_seq,wd_rtt_run,wd_rtt_idle_counter,wd_rtt_pending_bytes;
++volatile uint64_t wd_rtt_producer_cycles;
++volatile uint32_t wd_rtt_stack_free_words;
++static char ring[WD_RTT_RING_SIZE] __attribute__((aligned(4)));
++static uint32_t frame[16];
++__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
++
++void wd_rtt_stress_task(void *argument)
++{
++    (void)argument;
++    SEGGER_RTT_Init();
++    if(SEGGER_RTT_ConfigUpBuffer(1,"Referee variables",ring,sizeof(ring),SEGGER_RTT_MODE_NO_BLOCK_SKIP))
++        for(;;)vTaskDelay(1000);
++    wd_rtt_run=HAL_GetUIDw0()^HAL_GetUIDw1()^HAL_GetTick();
++    __HAL_RCC_CRC_CLK_ENABLE();
++    CoreDebug->DEMCR|=CoreDebug_DEMCR_TRCENA_Msk;
++    DWT->CYCCNT=0;DWT->CTRL|=DWT_CTRL_CYCCNTENA_Msk;
++    vTaskDelay(pdMS_TO_TICKS(1500));
++    volatile phase_stats_t *stats=&wd_rtt_phase_stats[0];
++    stats->frame_bytes=sizeof(frame);stats->start_ms=HAL_GetTick();
++    TickType_t next=xTaskGetTickCount();
++    while((wd_rtt_phase_mask&1U) && HAL_GetTick()-stats->start_ms<wd_rtt_phase_ms) {
++        for(uint32_t n=0;n<wd_rtt_frames_per_batch;n++) {
++            uint32_t start=DWT->CYCCNT;
++            /* Avoid snapshot/CRC work for records already known not to fit. */
++            if(SEGGER_RTT_GetAvailWriteSpace(1)<sizeof(frame)) {
++                ++wd_rtt_seq;++stats->attempts;++stats->rejected;
++                stats->offered_bytes+=sizeof(frame);
++                wd_rtt_producer_cycles+=(uint32_t)(DWT->CYCCNT-start);
++                continue;
++            }
++            frame[0]=0x314c4652u;frame[1]=wd_rtt_run;frame[2]=wd_rtt_seq++;
++            taskENTER_CRITICAL();
++            frame[3]=ref_robot_data_txno;frame[4]=ref_power_data_txno;frame[5]=ref_game_state_txno;
++            frame[6]=ref_robot_data.robot_id;frame[7]=ref_robot_data.current_HP;
++            frame[8]=ref_robot_data.chassis_power_limit;frame[9]=ref_power_data.buffer_energy;
++            frame[10]=ref_power_data.chassis_voltage;frame[11]=ref_power_data.chassis_current;
++            memcpy(&frame[12],&ref_power_data.chassis_power,4);
++            frame[13]=ref_buff_data.remaining_energy;frame[14]=ref_game_state.stage_remain_time;
++            taskEXIT_CRITICAL();
++            /* F407 hardware CRC, no target lookup table or bytewise software loop.
++             * CRC is exclusive to this standalone bench. Production must arbitrate it. */
++            CRC->CR=CRC_CR_RESET;
++            for(unsigned i=0;i<15;i++)CRC->DR=frame[i];
++            frame[15]=CRC->DR;
++            stats->attempts++;stats->offered_bytes+=sizeof(frame);
++            if(SEGGER_RTT_Write(1,frame,sizeof(frame))==sizeof(frame)) {
++                stats->accepted++;stats->accepted_bytes+=sizeof(frame);
++            } else stats->rejected++;
++            uint32_t cycles=DWT->CYCCNT-start;
++            wd_rtt_producer_cycles+=cycles;
++            if(cycles>stats->max_cycles)stats->max_cycles=cycles;
++        }
++        vTaskDelayUntil(&next,pdMS_TO_TICKS(wd_rtt_batch_ms ? wd_rtt_batch_ms : 1));
++    }
++    stats->end_ms=HAL_GetTick();
++    vTaskDelay(pdMS_TO_TICKS(wd_rtt_drain_ms));
++    uint32_t drain_start=HAL_GetTick();
++    while(SEGGER_RTT_GetBytesInBuffer(1) && HAL_GetTick()-drain_start<30000)
++        vTaskDelay(pdMS_TO_TICKS(10));
++    wd_rtt_pending_bytes=SEGGER_RTT_GetBytesInBuffer(1);
++    wd_rtt_stack_free_words=uxTaskGetStackHighWaterMark(NULL);
++    wd_rtt_done=1;wd_rtt_complete();
++    for(;;){wd_rtt_idle_counter++;vTaskDelay(1000);}
++}
 diff --git a/Core/Bench/wireless_rtt_stress.c b/Core/Bench/wireless_rtt_stress.c
 new file mode 100644
+index 00000000..4a80bfe8
 --- /dev/null
 +++ b/Core/Bench/wireless_rtt_stress.c
 @@ -0,0 +1,87 @@
@@ -475,97 +661,137 @@ new file mode 100644
 +    wd_rtt_complete();
 +    for(;;){wd_rtt_idle_counter++;vTaskDelay(1000);}
 +}
-diff --git a/Core/Bench/wireless_rtt_lean.c b/Core/Bench/wireless_rtt_lean.c
+diff --git a/Core/Src/freertos.c b/Core/Src/freertos.c
+index e967b0d9..21f978a2 100644
+--- a/Core/Src/freertos.c
++++ b/Core/Src/freertos.c
+@@ -127,7 +127,9 @@ void MX_FREERTOS_Init(void) {
+ 
+   /* Create the thread(s) */
+   /* creation of defaultTask */
++  #ifndef WIRELESS_RTT_STRESS
+   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
++#endif
+ 
+   /* USER CODE BEGIN RTOS_THREADS */
+   /* add threads, ... */
+diff --git a/Core/Tasks/Src/master_task.c b/Core/Tasks/Src/master_task.c
+index 998a806c..2630371a 100644
+--- a/Core/Tasks/Src/master_task.c
++++ b/Core/Tasks/Src/master_task.c
+@@ -31,7 +31,21 @@ QueueHandle_t g_buzzing_task_msg;
+ extern TaskHandle_t master_task_handle;
+ extern gimbal_control_t gimbal_ctrl_data;
+ 
++#ifdef WIRELESS_RTT_STRESS
++extern void wd_rtt_stress_task(void *argument);
++#endif
++
+ void master_task(void *argument) {
++#ifdef WIRELESS_RTT_STRESS
++    /* Standalone bench only. No system_init, motor, gimbal, chassis or launcher tasks. */
++    xTaskCreate(referee_processing_task, "referee_task", 512, NULL, 6, &referee_processing_task_handle);
++#ifdef WIRELESS_RTT_LEAN
++    xTaskCreate(wd_rtt_stress_task, "rtt_lean", 256, NULL, 2, NULL);
++#else
++    xTaskCreate(wd_rtt_stress_task, "rtt_stress", 1024, NULL, 2, NULL);
++#endif
++    vTaskDelete(NULL);
++#else
+ 	system_init();
+ 	vTaskDelay(1000);
+ 
+@@ -91,4 +105,5 @@ void master_task(void *argument) {
+ 		vTaskDelay(1000);
+ 	}
+ 
++#endif
+ }
+diff --git a/docs/VSCODE_WIRELESS_DEBUG.md b/docs/VSCODE_WIRELESS_DEBUG.md
 new file mode 100644
+index 00000000..d44c0f3b
 --- /dev/null
-+++ b/Core/Bench/wireless_rtt_lean.c
-@@ -0,0 +1,84 @@
-+/* Standalone small-footprint RTT variable benchmark. Actuator tasks disabled. */
-+#include "board_lib.h"
-+#include "task.h"
-+#include "SEGGER_RTT.h"
-+#include <string.h>
++++ b/docs/VSCODE_WIRELESS_DEBUG.md
+@@ -0,0 +1,76 @@
++# VS Code wireless flash and debug
 +
-+extern ref_game_state_t ref_game_state;
-+extern ref_game_robot_data2_t ref_robot_data;
-+extern ref_robot_power_data_t ref_power_data;
-+extern ref_buff_data_t ref_buff_data;
-+extern uint32_t ref_robot_data_txno,ref_power_data_txno,ref_game_state_txno;
++Open the **robot_firmware folder itself** in VS Code. Cortex-Debug, CMake Tools
++and C/C++ are recommended in `.vscode/extensions.json`. The current PC has these
++extensions installed. Tool paths in `.vscode/settings.json` and `tasks.json`
++refer to the installed STM32CubeCLT 1.22.0; update them on another PC.
 +
-+typedef struct {
-+    uint32_t attempts,accepted,rejected,offered_bytes,accepted_bytes;
-+    uint32_t start_ms,end_ms,max_cycles,frame_bytes;
-+} phase_stats_t;
-+volatile phase_stats_t wd_rtt_phase_stats[7];
-+volatile uint32_t wd_rtt_phase_ms=10000,wd_rtt_drain_ms=2000;
-+volatile uint32_t wd_rtt_phase_mask=1,wd_rtt_batch_ms=1,wd_rtt_frames_per_batch=16;
-+volatile uint32_t wd_rtt_done,wd_rtt_seq,wd_rtt_run,wd_rtt_idle_counter,wd_rtt_pending_bytes;
-+volatile uint64_t wd_rtt_producer_cycles;
-+volatile uint32_t wd_rtt_stack_free_words;
-+static char ring[WD_RTT_RING_SIZE] __attribute__((aligned(4)));
-+static uint32_t frame[16];
-+__attribute__((noinline)) void wd_rtt_complete(void) {__asm volatile("nop");}
++Power the ESP32 and F407, with D14/GPIO14 connected to SWDIO, D13/GPIO13 to
++SWCLK, and common GND. The current boards are powered separately by USB.
 +
-+void wd_rtt_stress_task(void *argument)
-+{
-+    (void)argument;
-+    SEGGER_RTT_Init();
-+    if(SEGGER_RTT_ConfigUpBuffer(1,"Referee variables",ring,sizeof(ring),SEGGER_RTT_MODE_NO_BLOCK_SKIP))
-+        for(;;)vTaskDelay(1000);
-+    wd_rtt_run=HAL_GetUIDw0()^HAL_GetUIDw1()^HAL_GetTick();
-+    __HAL_RCC_CRC_CLK_ENABLE();
-+    CoreDebug->DEMCR|=CoreDebug_DEMCR_TRCENA_Msk;
-+    DWT->CYCCNT=0;DWT->CTRL|=DWT_CTRL_CYCCNTENA_Msk;
-+    vTaskDelay(pdMS_TO_TICKS(1500));
-+    volatile phase_stats_t *stats=&wd_rtt_phase_stats[0];
-+    stats->frame_bytes=sizeof(frame);stats->start_ms=HAL_GetTick();
-+    TickType_t next=xTaskGetTickCount();
-+    while((wd_rtt_phase_mask&1U) && HAL_GetTick()-stats->start_ms<wd_rtt_phase_ms) {
-+        for(uint32_t n=0;n<wd_rtt_frames_per_batch;n++) {
-+            uint32_t start=DWT->CYCCNT;
-+            /* Avoid snapshot/CRC work for records already known not to fit. */
-+            if(SEGGER_RTT_GetAvailWriteSpace(1)<sizeof(frame)) {
-+                ++wd_rtt_seq;++stats->attempts;++stats->rejected;
-+                stats->offered_bytes+=sizeof(frame);
-+                wd_rtt_producer_cycles+=(uint32_t)(DWT->CYCCNT-start);
-+                continue;
-+            }
-+            frame[0]=0x314c4652u;frame[1]=wd_rtt_run;frame[2]=wd_rtt_seq++;
-+            taskENTER_CRITICAL();
-+            frame[3]=ref_robot_data_txno;frame[4]=ref_power_data_txno;frame[5]=ref_game_state_txno;
-+            frame[6]=ref_robot_data.robot_id;frame[7]=ref_robot_data.current_HP;
-+            frame[8]=ref_robot_data.chassis_power_limit;frame[9]=ref_power_data.buffer_energy;
-+            frame[10]=ref_power_data.chassis_voltage;frame[11]=ref_power_data.chassis_current;
-+            memcpy(&frame[12],&ref_power_data.chassis_power,4);
-+            frame[13]=ref_buff_data.remaining_energy;frame[14]=ref_game_state.stage_remain_time;
-+            taskEXIT_CRITICAL();
-+            /* F407 hardware CRC, no target lookup table or bytewise software loop.
-+             * CRC is exclusive to this standalone bench. Production must arbitrate it. */
-+            CRC->CR=CRC_CR_RESET;
-+            for(unsigned i=0;i<15;i++)CRC->DR=frame[i];
-+            frame[15]=CRC->DR;
-+            stats->attempts++;stats->offered_bytes+=sizeof(frame);
-+            if(SEGGER_RTT_Write(1,frame,sizeof(frame))==sizeof(frame)) {
-+                stats->accepted++;stats->accepted_bytes+=sizeof(frame);
-+            } else stats->rejected++;
-+            uint32_t cycles=DWT->CYCCNT-start;
-+            wd_rtt_producer_cycles+=cycles;
-+            if(cycles>stats->max_cycles)stats->max_cycles=cycles;
-+        }
-+        vTaskDelayUntil(&next,pdMS_TO_TICKS(wd_rtt_batch_ms ? wd_rtt_batch_ms : 1));
-+    }
-+    stats->end_ms=HAL_GetTick();
-+    vTaskDelay(pdMS_TO_TICKS(wd_rtt_drain_ms));
-+    uint32_t drain_start=HAL_GetTick();
-+    while(SEGGER_RTT_GetBytesInBuffer(1) && HAL_GetTick()-drain_start<30000)
-+        vTaskDelay(pdMS_TO_TICKS(10));
-+    wd_rtt_pending_bytes=SEGGER_RTT_GetBytesInBuffer(1);
-+    wd_rtt_stack_free_words=uxTaskGetStackHighWaterMark(NULL);
-+    wd_rtt_done=1;wd_rtt_complete();
-+    for(;;){wd_rtt_idle_counter++;vTaskDelay(1000);}
-+}
++1. Open Run and Debug (Ctrl+Shift+D).
++2. Select **Wireless: flash + debug robot (Debug)** and press F5.
++3. The task configures and builds the normal `Debug` preset, connects the USB
++   adapter `Wi-Fi 5` to the saved `WirelessDebug-95D759` network, and checks GDB.
++4. Cortex-Debug scans SWD, attaches to target 1, flashes the ELF, compares its
++   loadable sections, performs a software reset and stops at `main`.
++5. Set breakpoints, inspect variables, step with F10/F11, or continue with F5.
++
++This is the **normal robot application**. Continuing past startup starts its
++normal robot tasks. The separate `RTTLean*` actuator-disabled benchmark profiles
++are not selected or flashed by this configuration. The normal Debug image does
++not contain the benchmark RTT producer. Keep actuators disconnected for bench
++debugging. A debug session must remain open to keep control over a halted target;
++do not assume stopping the debugger keeps the MCU halted.
++
++**Wireless: attach robot (matching Debug ELF)** connects without building,
++flashing or resetting. Use it only when `build/Debug/standard_bot_v5C.elf`
++matches the firmware on the board. Attach halts the CPU for inspection.
++
++The connection task selects the USB interface and verifies the route before
++starting GDB. It does not change the internal Wi-Fi connection or internet
++route. GDB connects to `192.168.4.1:2345`. Only one GDB client can own the probe;
++stop any command-line benchmark/debugger before F5.
++
++This board's AP password is `33013401`. Names follow
++`WirelessDebug-<last three AP MAC bytes>` and stay stable across resets. For a
++different probe, change `ProfileName` in `tools/connect-wireless-probe.ps1`.
++Provision the saved profile once with the sibling repository's script:
++
++```powershell
++powershell -NoProfile -File ../wireless-debug/scripts/configure-probe-wifi.ps1 -Ssid WirelessDebug-95D759 -InterfaceAlias 'Wi-Fi 5' -Exclusive
++```
++
++`-Exclusive` sets other saved networks to manual **on that adapter** and makes
++the probe profile automatic with switching disabled. The internal Wi-Fi keeps
++its own home-network profile. Do not run this against the internal adapter.
++
++The startup/reset command overrides are specific to this Black Magic port.
++`starti` performs the software reset; the OpenOCD-style `monitor reset halt`
++command does not work here. The 4,000,000 frequency request is a software timing
++limit, not a measured SWCLK frequency. SWO, automatic RTT decoding and extra
++live-watch GDB connections are not enabled. FreeRTOS task enumeration is not
++implemented by this probe port; the normal current-context call stack works.
++
++Ctrl+Shift+B builds Debug without flashing. Use Tasks: Run Task ->
++**Wireless: connect ESP32** to diagnose the network independently.
++
++The task launches Windows PowerShell through its absolute `${env:SystemRoot}`
++path; the connection helper also uses an absolute path for netsh. This avoids
++depending on Windows utility directories being present in VS Code's task PATH.
++
++## Basic inspection panels
++
++The installed local **Wireless Debug Panels** helper provides the command
++**Wireless Debug: Set Up Basic Panels and Watches** (Ctrl+Shift+P). With this
++project's wireless session active, it pauses the existing session, restores
++Variables/Watch/Call Stack/Breakpoints/Debug Console and adds twelve basic
++watches. It hides empty panels for other probe backends. CPU clock, RTOS state,
++referee structs/counters, PC and SP are included; expand the structs for fields.
++F5 resumes and Pause refreshes the values. It never flashes or resets the MCU.
++
++The helper source and its dependency-free VSIX packager are in the sibling
++wireless-debug repository. Watch values and layout persist in VS Code's workspace
++state. `.vscode/settings.json` keeps debug-break focus, inline values and toolbar
++preferences; `.vscode/wireless-debug-panels-status.json` is an ignored local
++diagnostic report.
 diff --git a/docs/WIRELESS_RTT_BENCH.md b/docs/WIRELESS_RTT_BENCH.md
 new file mode 100644
+index 00000000..40fe8e95
 --- /dev/null
 +++ b/docs/WIRELESS_RTT_BENCH.md
 @@ -0,0 +1,87 @@
@@ -656,224 +882,9 @@ new file mode 100644
 +With a 512-byte ring, retained SEGGER state and its unused small console buffers use 128 RAM bytes. Ring plus RTT state plus the 64-byte record therefore use 704 bytes. A 256-byte ring uses 448 bytes, and a 1 KiB ring uses 1216 bytes. The benchmark adds its own counters and a 256-word task stack allocated from the existing FreeRTOS heap. A production emitter should reuse an existing telemetry task rather than add this test task. `target-rtt-footprint.py` reports retained SEGGER flash/RAM sections from the linker map, excluding shared library code and benchmark machinery.
 +
 +The target records DWT cycles spent inside producer attempts and task stack high-water space. Producer elapsed time includes interrupt/preemption delays and is an upper estimate of that measured work, not a full application CPU or SWD bus-contention profile. The standalone firmware does not exercise a loaded robot control application.
-diff --git a/docs/VSCODE_WIRELESS_DEBUG.md b/docs/VSCODE_WIRELESS_DEBUG.md
-new file mode 100644
---- /dev/null
-+++ b/docs/VSCODE_WIRELESS_DEBUG.md
-@@ -0,0 +1,76 @@
-+# VS Code wireless flash and debug
-+
-+Open the **robot_firmware folder itself** in VS Code. Cortex-Debug, CMake Tools
-+and C/C++ are recommended in `.vscode/extensions.json`. The current PC has these
-+extensions installed. Tool paths in `.vscode/settings.json` and `tasks.json`
-+refer to the installed STM32CubeCLT 1.22.0; update them on another PC.
-+
-+Power the ESP32 and F407, with D14/GPIO14 connected to SWDIO, D13/GPIO13 to
-+SWCLK, and common GND. The current boards are powered separately by USB.
-+
-+1. Open Run and Debug (Ctrl+Shift+D).
-+2. Select **Wireless: flash + debug robot (Debug)** and press F5.
-+3. The task configures and builds the normal `Debug` preset, connects the USB
-+   adapter `Wi-Fi 5` to the saved `WirelessDebug-95D759` network, and checks GDB.
-+4. Cortex-Debug scans SWD, attaches to target 1, flashes the ELF, compares its
-+   loadable sections, performs a software reset and stops at `main`.
-+5. Set breakpoints, inspect variables, step with F10/F11, or continue with F5.
-+
-+This is the **normal robot application**. Continuing past startup starts its
-+normal robot tasks. The separate `RTTLean*` actuator-disabled benchmark profiles
-+are not selected or flashed by this configuration. The normal Debug image does
-+not contain the benchmark RTT producer. Keep actuators disconnected for bench
-+debugging. A debug session must remain open to keep control over a halted target;
-+do not assume stopping the debugger keeps the MCU halted.
-+
-+**Wireless: attach robot (matching Debug ELF)** connects without building,
-+flashing or resetting. Use it only when `build/Debug/standard_bot_v5C.elf`
-+matches the firmware on the board. Attach halts the CPU for inspection.
-+
-+The connection task selects the USB interface and verifies the route before
-+starting GDB. It does not change the internal Wi-Fi connection or internet
-+route. GDB connects to `192.168.4.1:2345`. Only one GDB client can own the probe;
-+stop any command-line benchmark/debugger before F5.
-+
-+This board's AP password is `33013401`. Names follow
-+`WirelessDebug-<last three AP MAC bytes>` and stay stable across resets. For a
-+different probe, change `ProfileName` in `tools/connect-wireless-probe.ps1`.
-+Provision the saved profile once with the sibling repository's script:
-+
-+```powershell
-+powershell -NoProfile -File ../wireless-debug/scripts/configure-probe-wifi.ps1 -Ssid WirelessDebug-95D759 -InterfaceAlias 'Wi-Fi 5' -Exclusive
-+```
-+
-+`-Exclusive` sets other saved networks to manual **on that adapter** and makes
-+the probe profile automatic with switching disabled. The internal Wi-Fi keeps
-+its own home-network profile. Do not run this against the internal adapter.
-+
-+The startup/reset command overrides are specific to this Black Magic port.
-+`starti` performs the software reset; the OpenOCD-style `monitor reset halt`
-+command does not work here. The 4,000,000 frequency request is a software timing
-+limit, not a measured SWCLK frequency. SWO, automatic RTT decoding and extra
-+live-watch GDB connections are not enabled. FreeRTOS task enumeration is not
-+implemented by this probe port; the normal current-context call stack works.
-+
-+Ctrl+Shift+B builds Debug without flashing. Use Tasks: Run Task ->
-+**Wireless: connect ESP32** to diagnose the network independently.
-+
-+The task launches Windows PowerShell through its absolute `${env:SystemRoot}`
-+path; the connection helper also uses an absolute path for netsh. This avoids
-+depending on Windows utility directories being present in VS Code's task PATH.
-+
-+## Basic inspection panels
-+
-+The installed local **Wireless Debug Panels** helper provides the command
-+**Wireless Debug: Set Up Basic Panels and Watches** (Ctrl+Shift+P). With this
-+project's wireless session active, it pauses the existing session, restores
-+Variables/Watch/Call Stack/Breakpoints/Debug Console and adds twelve basic
-+watches. It hides empty panels for other probe backends. CPU clock, RTOS state,
-+referee structs/counters, PC and SP are included; expand the structs for fields.
-+F5 resumes and Pause refreshes the values. It never flashes or resets the MCU.
-+
-+The helper source and its dependency-free VSIX packager are in the sibling
-+wireless-debug repository. Watch values and layout persist in VS Code's workspace
-+state. `.vscode/settings.json` keeps debug-break focus, inline values and toolbar
-+preferences; `.vscode/wireless-debug-panels-status.json` is an ignored local
-+diagnostic report.
-diff --git a/.vscode/launch.json b/.vscode/launch.json
-new file mode 100644
---- /dev/null
-+++ b/.vscode/launch.json
-@@ -0,0 +1,55 @@
-+{
-+  "version": "0.2.0",
-+  "configurations": [
-+    {
-+      "name": "Wireless: flash + debug robot (Debug)",
-+      "type": "cortex-debug",
-+      "request": "launch",
-+      "servertype": "external",
-+      "cwd": "${workspaceFolder}",
-+      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
-+      "gdbTarget": "192.168.4.1:2345",
-+      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
-+      "device": "STM32F407IG",
-+      "preLaunchTask": "Wireless: build and connect",
-+      "preLaunchCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
-+      "overrideLaunchCommands": [
-+        "monitor rtt disable",
-+        "monitor frequency 4000000",
-+        "monitor swd_scan",
-+        "attach 1",
-+        "load",
-+        "compare-sections",
-+        "starti"
-+      ],
-+      "overrideResetCommands": ["starti"],
-+      "overrideRestartCommands": ["starti"],
-+      "runToEntryPoint": "main",
-+      "swoConfig": {"enabled": false},
-+      "rttConfig": {"enabled": false}
-+    },
-+    {
-+      "name": "Wireless: attach robot (matching Debug ELF)",
-+      "type": "cortex-debug",
-+      "request": "attach",
-+      "servertype": "external",
-+      "cwd": "${workspaceFolder}",
-+      "executable": "${workspaceFolder}/build/Debug/standard_bot_v5C.elf",
-+      "gdbTarget": "192.168.4.1:2345",
-+      "gdbPath": "${config:cortex-debug.armToolchainPath}/arm-none-eabi-gdb.exe",
-+      "device": "STM32F407IG",
-+      "preLaunchTask": "Wireless: connect ESP32",
-+      "preAttachCommands": ["set remotetimeout 60", "set mem inaccessible-by-default off"],
-+      "overrideAttachCommands": [
-+        "monitor rtt disable",
-+        "monitor frequency 4000000",
-+        "monitor swd_scan",
-+        "attach 1"
-+      ],
-+      "overrideResetCommands": ["starti"],
-+      "overrideRestartCommands": ["starti"],
-+      "swoConfig": {"enabled": false},
-+      "rttConfig": {"enabled": false}
-+    }
-+  ]
-+}
-diff --git a/.vscode/tasks.json b/.vscode/tasks.json
-new file mode 100644
---- /dev/null
-+++ b/.vscode/tasks.json
-@@ -0,0 +1,43 @@
-+{
-+  "version": "2.0.0",
-+  "options": {
-+    "cwd": "${workspaceFolder}",
-+    "env": {
-+      "PATH": "${config:cortex-debug.armToolchainPath};C:/ST/STM32CubeCLT_1.22.0/Ninja/bin;${env:PATH}"
-+    }
-+  },
-+  "tasks": [
-+    {
-+      "label": "CMake: configure Debug",
-+      "type": "process",
-+      "command": "${config:cmake.cmakePath}",
-+      "args": ["--preset", "Debug"],
-+      "problemMatcher": []
-+    },
-+    {
-+      "label": "CMake: build Debug",
-+      "type": "process",
-+      "command": "${config:cmake.cmakePath}",
-+      "args": ["--build", "--preset", "Debug", "--parallel", "4"],
-+      "dependsOn": "CMake: configure Debug",
-+      "problemMatcher": "$gcc",
-+      "group": {"kind": "build", "isDefault": true}
-+    },
-+    {
-+      "label": "Wireless: connect ESP32",
-+      "type": "process",
-+      "command": "${env:SystemRoot}/System32/WindowsPowerShell/v1.0/powershell.exe",
-+      "args": [
-+        "-NoProfile", "-File",
-+        "${workspaceFolder}/tools/connect-wireless-probe.ps1"
-+      ],
-+      "problemMatcher": []
-+    },
-+    {
-+      "label": "Wireless: build and connect",
-+      "dependsOn": ["CMake: build Debug", "Wireless: connect ESP32"],
-+      "dependsOrder": "sequence",
-+      "problemMatcher": []
-+    }
-+  ]
-+}
-diff --git a/.vscode/settings.json b/.vscode/settings.json
-new file mode 100644
---- /dev/null
-+++ b/.vscode/settings.json
-@@ -0,0 +1,10 @@
-+{
-+  "cmake.useCMakePresets": "always",
-+  "cmake.configureOnOpen": false,
-+  "cmake.cmakePath": "C:/ST/STM32CubeCLT_1.22.0/CMake/bin/cmake.exe",
-+  "cortex-debug.armToolchainPath": "C:/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin",
-+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-+  "debug.openDebug": "openOnDebugBreak",
-+  "debug.inlineValues": "on",
-+  "debug.toolBarLocation": "floating"
-+}
-diff --git a/.vscode/extensions.json b/.vscode/extensions.json
-new file mode 100644
---- /dev/null
-+++ b/.vscode/extensions.json
-@@ -0,0 +1,7 @@
-+{
-+  "recommendations": [
-+    "marus25.cortex-debug",
-+    "ms-vscode.cmake-tools",
-+    "ms-vscode.cpptools"
-+  ]
-+}
 diff --git a/tools/connect-wireless-probe.ps1 b/tools/connect-wireless-probe.ps1
 new file mode 100644
+index 00000000..40fa9135
 --- /dev/null
 +++ b/tools/connect-wireless-probe.ps1
 @@ -0,0 +1,52 @@
