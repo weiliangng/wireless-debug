@@ -4,24 +4,16 @@ An inexpensive **ESP32-WROOM Wi-Fi SWD probe** running Black Magic Debug, with
 buffered SEGGER RTT telemetry and bidirectional CLI. The compiler, matching ELF
 and GDB debugger stay on the laptop; the ESP32 runs the GDB **server**.
 
-**Current source / tested firmware: `dfa618d-wd-rtt-recover1`.** This checkpoint
-includes autonomous SCV2 streaming, GDB priority, checked CLI, ownership status
-and explicit recovery. The published [v0.1.0 release](https://github.com/weiliangng/wireless-debug/releases/tag/v0.1.0)
-is older and telemetry-only. Build current source for CLI/recovery; this
-documentation checkpoint does not create a new binary release.
-
 ## Capabilities and scope
 
 | Feature | Current implementation / tested scope |
 | --- | --- |
-| Wi-Fi programming/debugging | Physical F407 DevC and SCV2 G431: flash/readback, source breakpoints, stepping, registers and memory |
+| Wi-Fi programming/debugging | Flash/readback, source breakpoints, stepping, registers and memory |
 | VS Code | Cortex-Debug; Variables, paused Watch, Call Stack, memory, SVD peripherals and host-decoded FreeRTOS task views |
-| Autonomous RTT | SCV2 G431xB, ID 0x468, 128 KiB flash / 32 KiB SRAM; starts without a monitoring GDB process |
+| Autonomous RTT Telemetry| Starts without a monitoring GDB process (requires target firmware modifications) |
 | Full text CLI | Existing SCV2 handlers over checked RTT up/down channels; GDB must be fully disconnected |
 | Debug + telemetry | One SWD owner; GDB takes priority, streaming follows observed run/stop state |
 | Explicit recovery | Dashboard Reset & Run target, only in SWD mode with GDB disconnected; no automatic reset or flashing |
-| Source ownership | Black Magic and SEGGER sources tracked/pinned; additional changes live in reviewable overlays/backends |
-| Offline build | Preinstalled pinned tool cache; compiler/SDK binaries are deliberately not vendored |
 
 *RTT/CLI/Automatic recovery is deliberately **SCV2-specific**. F407 debugging and
 RTT benchmarks are tested, but autonomous G431 discovery is not a generic all-MCU
@@ -74,8 +66,6 @@ identify the matching target/dashboard code.
 <a href="docs/images/scv2-wireless-bench.jpg"><img src="docs/images/scv2-wireless-bench.jpg" width="500" alt="ESP32 connected to SCV2">
 </a>
 </p>
-
-
 
 ## Build and flash the probe
 
@@ -156,13 +146,9 @@ and configuration. Use the [matching repository checkpoints](docs/related-reposi
 
 *SCV2 example with dashboard telemetry.*
 
-
-
 Continue through scheduler initialization, Pause, then open **RTOS Views: Toggle
 RTOS Panel** / xRTOS for task tables. The [earlier F407 layout](docs/images/vscode-final-debug-setup.png)
-shows that panel populated. Unknown stack limits, optimized-out locals and
-incomplete task-root backtraces remain possible. `-g` increases host ELF size,
-not target flash. Ordinary Watch is not a continuous viewer.
+shows that panel populated.
 
 ```gdb
 target extended-remote 192.168.4.1:2345
@@ -203,11 +189,6 @@ CRC-32 protect framing/reply matching. There is **no automatic retry**: a lost
 reply can mean an unknown execution outcome, and CRC does not prove a physical
 command succeeded. USB-specific setup wizards remain USB-specific.
 
-Raw RTT graphs use host receive timing. Acquisition, buffering and GUI redraw
-are separate; the supplied image shows a 5 Hz redraw cap. Curves connect available
-points; they do not synthesize missing measurements. A connected line is not
-proof that a dropout was recovered, and no lossless replay is promised.
-
 ## GDB priority and recovery
 
 | Ownership / target state | Telemetry | Dashboard CLI / Reset & Run |
@@ -241,17 +222,10 @@ select ROM boot from its reset level. Read OPTR and alter only these bits:
 new_OPTR = (old_OPTR & ~0x0C800000) | 0x08800000
 ```
 
-This is **G431-specific**, not F407 syntax. Its monitor option command reads six
+This is **G431-specific**. Its monitor option command reads six
 words; monitor option write takes OPTR and optional remaining words. Omitted
 words retain their values. Verify all words after reload/reconnect; do not copy
 another board's complete OPTR or erase protections blindly.
-
-Normal SCV2 IDE flashing does **not** alter options. Guards check family, 128 KiB
-capacity, image bounds and boot bits, record UID without pinning one board, and
-back up full flash through a content-addressed store plus SQLite index.
-Application data must stay below **0x0801D000 / 118,784 B**. Pages **58–59** are
-crash journal and **60–63** calibration. Every ELF load section, reserved 12 KiB
-and all six option words are verified while halted in one programming session.
 
 ## Performance and footprint
 
