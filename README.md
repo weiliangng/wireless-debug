@@ -10,12 +10,6 @@ and explicit recovery. The published [v0.1.0 release](https://github.com/weilian
 is older and telemetry-only. Build current source for CLI/recovery; this
 documentation checkpoint does not create a new binary release.
 
-![SCV2 dashboard receiving wireless RTT telemetry](docs/images/scv2-dashboard-rtt-graphs.png)
-
-*User-supplied usage example: raw RTT over Wi-Fi, GDB disconnected, graphs and
-manual recovery available. Recording “dropped” counts do not establish zero
-transport sequence loss or a maximum data rate.*
-
 ## Capabilities and scope
 
 | Feature | Current implementation / tested scope |
@@ -29,10 +23,13 @@ transport sequence loss or a maximum data rate.*
 | Source ownership | Black Magic and SEGGER sources tracked/pinned; additional changes live in reviewable overlays/backends |
 | Offline build | Preinstalled pinned tool cache; compiler/SDK binaries are deliberately not vendored |
 
-Automatic RTT/CLI/recovery is deliberately **SCV2-specific**. F407 debugging and
+*RTT/CLI/Automatic recovery is deliberately **SCV2-specific**. F407 debugging and
 RTT benchmarks are tested, but autonomous G431 discovery is not a generic all-MCU
-service. Normal robot Debug firmware does not automatically emit benchmark RTT
-records. **Native Live Watch / Live Expressions is not implemented.**
+service.  
+***Native Live Watch / Live Expressions is not implemented.**
+**Halting is not an output-disable operation**: peripheral states can persist while protection tasks
+are stopped and debugger hardware freezes watchdogs.
+*RTT transports published bytes, it does not automatically evaluate arbitrary C expressions.
 
 ## Start here
 
@@ -70,34 +67,15 @@ identify the matching target/dashboard code.
 | **3V3** | — | Optional verified regulated probe supply; see below |
 
 **RX2/TX2 are UART pins and are not used.** ESP32 D13 does not mean target PA13.
-Wire colours/connector orientation in photographs are not a pinout. Check
-continuity with power off, insulate adjacent joints and keep leads short.
-The user identified shorting SWD wires during the intermittent-fault investigation.
 
 <p>
 <a href="docs/images/esp32-swd-harness.jpg"><img src="docs/images/esp32-swd-harness.jpg" width="250" alt="ESP32 with soldered SWD and power harness"></a>
-<a href="docs/images/f407-devc-wireless-bench.jpg"><img src="docs/images/f407-devc-wireless-bench.jpg" width="250" alt="ESP32 connected to an F407 DevC SWD header"></a>
+<a href="docs/images/f407-devc-wireless-bench.jpg"><img src="docs/images/f407-devc-wireless-bench.jpg" width="250" alt="ESP32 connected to an F407 DevC SWD header">
+<a href="docs/images/scv2-wireless-bench.jpg"><img src="docs/images/scv2-wireless-bench.jpg" width="500" alt="ESP32 connected to SCV2">
+</a>
 </p>
 
-*User-supplied assembled harness and F407 bench examples.*
 
-![ESP32 connected to SCV2](docs/images/scv2-wireless-bench.jpg)
-
-*User-supplied SCV2 installation. The photo illustrates a usage case, not a
-connector pinout, power-rail qualification or safe energized debug procedure.*
-
-Prefer suitable separate supplies for initial bring-up: common ground, separate
-3.3 V supply outputs. If target-powered, feed a verified regulated source into
-ESP32 **3V3**, not VIN/5V, and allow for Wi-Fi current peaks. An LDO nameplate
-rating alone does not establish transient stability. Earlier tests also had two
-ESP32s on one rail; that observation did not establish a measured power fault.
-Do not tie independently powered outputs together.
-
-There is **no VTref sensing, level translation or wired NRST**. USB is for ESP32
-power/programming/logs; wireless target traffic goes through Wi-Fi. Keep robot
-actuators and actuator CAN disconnected for bench tests. **Halting is not an
-output-disable operation**: peripheral states can persist while protection tasks
-are stopped and debugger hardware freezes watchdogs.
 
 ## Build and flash the probe
 
@@ -114,11 +92,9 @@ archives, generated output, raw captures and full MCU backup binaries are not.
   -d firmware/blackmagic -t nobuild -t upload --upload-port COM5
 ```
 
-The project upload speed is **115200**. A previous 460800-baud update failed
-before writing. Auto download/reset worked on the tested DevKit; otherwise hold
-BOOT, tap EN and release BOOT as esptool connects. This workflow need not back
-up the old ESP32 application. See [image offsets and release instructions](docs/getting-started.md#3-flash-the-esp32).
-An ESP32 firmware image is never an STM32 target image.
+The project upload speed is **115200**. Auto download/reset worked on the tested DevKit; otherwise hold
+BOOT, tap EN and release BOOT as esptool connects.
+See [image offsets and release instructions](docs/getting-started.md#3-flash-the-esp32).
 
 The offline script checks cached versions and blocks Python outbound network
 access. A fresh machine first needs those tools installed or transferred.
@@ -128,7 +104,8 @@ as recover1. No new release/publish operation is part of this checkpoint.
 ## Wi-Fi and laptop routing
 
 SSID: **WirelessDebug-&lt;last three AP MAC bytes&gt;**, stable per board rather than
-random on each boot. Tested: **WirelessDebug-95D759**. Password: **33013401**.
+random on each boot. 
+Example: **WirelessDebug-95D759**. Password: **33013401**.
 Probe IP: **192.168.4.1**.
 
 ```powershell
@@ -142,10 +119,6 @@ and prioritizes the probe. The tested USB **Wi-Fi 5** uses **192.168.4.2**;
 internal **Wi-Fi / Qualcomm** supplies normal Internet. Windows routes by
 destination; VS Code needs no per-adapter setting. Use WPA2 AES/CCMP.
 
-The USB adapter once saw no networks while internal Wi-Fi saw the ESP32. Moving
-it to a laptop port restored operation without a driver change or reboot; this
-does not isolate the electrical/driver root cause. Stale profiles/scans and
-overlapping probe/serial-bridge/VPN subnets are separate possible problems.
 
 These are **plain TCP services, not HTTP**. The documented password and sockets
 are for a trusted bench: anyone joining can use GDB to control/program the MCU.
@@ -161,8 +134,7 @@ Install Cortex-Debug, CMake Tools, C/C++, Memory View, Peripheral Viewer and RTO
 Views. Tested Cortex-Debug: **1.12.1**. F407 templates are in
 [integration/vscode](integration/vscode); SCV2 owns its target-specific guards
 and configuration. Use the [matching repository checkpoints](docs/related-repositories.md).
-Review existing files before copying templates; do not put the robot Debug
-preset or F407 memory map into SCV2.
+
 
 | Action | Result |
 | --- | --- |
@@ -325,13 +297,4 @@ The tested recover1 ESP32 app was **977,056 B**.
 - [Optimized throughput](docs/optimized-rtt-2026-12-28.md), [SCV2 CLI](docs/scv2-rtt-cli-2026-12-28.md), [coexistence/recovery](docs/rtt-coexistence-2026-12-30.md)
 - [v0.1.0 notes](docs/releases/v0.1.0.md), [original GDB logs](docs/logs/v0.1.0-vscode-gdb.txt), [licenses](THIRD_PARTY.md)
 
-Native live expressions, multi-debugger execution ownership, durable telemetry
-replay, hardware NRST/VTref and trace qualification remain absent. The existing
-memwatch patch, OpenOCD session behavior and a CMSIS-DAP/TCP alternative are
-[research references](docs/design-decisions.md#live-watch-research-not-implemented),
-not implemented features or an agreed migration. RTT transports published bytes;
-it does not automatically evaluate arbitrary C expressions.
 
-All six new usage pictures were supplied by the user and copied unchanged into
-docs/images. Screenshots illustrate their sessions, not additional bandwidth,
-power-stage safety or transport-reliability measurements.
