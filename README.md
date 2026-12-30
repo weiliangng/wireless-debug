@@ -152,9 +152,11 @@ and configuration. Use the [matching repository checkpoints](docs/related-reposi
 
 ![SCV2 paused with typed variables and G431 SVD peripherals](docs/images/scv2-vscode-paused.png)
 
-*SCV2 example: the old xFreeBytesRemaining watch is unavailable because this
-firmware uses static FreeRTOS allocation. The final list replaces it with RTT
-records_dropped. It is not a transport failure.*
+![SCV2 dashboard receiving wireless RTT telemetry](docs/images/scv2-dashboard-rtt-graphs.png)
+
+*SCV2 example with dashboard telemetry.*
+
+
 
 Continue through scheduler initialization, Pause, then open **RTOS Views: Toggle
 RTOS Panel** / xRTOS for task tables. The [earlier F407 layout](docs/images/vscode-final-debug-setup.png)
